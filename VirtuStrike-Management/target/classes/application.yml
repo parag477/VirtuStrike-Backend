@@ -1,4 +1,0 @@
-spring:
-  name: virtustrike-management-service
-  profiles:
-    active: local
