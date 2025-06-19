@@ -1,0 +1,20 @@
+package com.virtustrike.gaming.pvt.software.repo;
+
+import java.sql.Timestamp;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import com.virtustrike.gaming.pvt.software.entity.BookingDetail;
+import com.virtustrike.gaming.pvt.software.entity.BookingDetail.BookingStatus;
+import com.virtustrike.gaming.pvt.software.entity.Slot;
+
+
+@Repository
+public interface BookingDetailRepo extends JpaRepository<BookingDetail, Integer> {
+
+	Optional<BookingDetail> findBySlotAndSlotDateAndStatusNot(Slot slot, Timestamp slotDateTimestamp, BookingStatus status);
+
+	
+}

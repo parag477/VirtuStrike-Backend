@@ -1,0 +1,60 @@
+<project xmlns="https://maven.apache.org/POM/4.0.0"
+	xmlns:xsi="https://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+	<modelVersion>4.0.0</modelVersion>
+
+	<!-- Parent POM reference for shared configurations -->
+	<parent>
+		<groupId>com.virtustrike.gaming.pvt</groupId>
+		<artifactId>VirtuStrike-Backend</artifactId>
+		<version>0.0.1-SNAPSHOT</version>
+		<relativePath>../pom.xml</relativePath>
+	</parent>
+
+	<artifactId>VirtuStrike-Management</artifactId>
+	<packaging>jar</packaging>
+
+	<name>VirtuStrike-Management</name>
+	<description>
+		VirtuStrike-Management is a core backend module responsible for managing
+		user profiles, roles,
+		in-game content, and administrative operations within the VirtuStrike VR
+		gaming platform.
+	</description>
+
+	<!-- Module-specific dependencies -->
+	<dependencies>
+		<!-- Spring Security for authentication and authorization -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-security</artifactId>
+		</dependency>
+	</dependencies>
+
+	<!-- Build configuration -->
+	<build>
+		<resources>
+			<resource>
+				<directory>src/main/resources</directory>
+				<includes>
+					<include>**/*</include>
+				</includes>
+			</resource>
+		</resources>
+		<plugins>
+			<!-- Enables Spring Boot support during packaging -->
+			<plugin>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<goals>
+							<goal>repackage</goal>
+						</goals>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+</project>
