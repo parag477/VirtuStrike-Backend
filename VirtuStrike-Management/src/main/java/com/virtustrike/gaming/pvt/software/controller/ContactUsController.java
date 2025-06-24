@@ -2,8 +2,10 @@ package com.virtustrike.gaming.pvt.software.controller;
 
 import com.virtustrike.gaming.pvt.software.model.request.*;
 import com.virtustrike.gaming.pvt.software.model.response.ContactUsResponseModel;
+import com.virtustrike.gaming.pvt.software.response.RestResponse;
 import com.virtustrike.gaming.pvt.software.response.config.RestResponce;
 import com.virtustrike.gaming.pvt.software.service.ContactUsService;
+import com.virtustrike.gaming.pvt.software.entity.ContactUs.Status;
 
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.slf4j.Slf4j;
@@ -44,17 +46,46 @@ public class ContactUsController {
 	// FIND ALL CONTACT
 	@Operation(summary = "Retrieve all submitted contact forms", description = "Fetches a paginated list of all contact form submissions using provided page number and size.")
 	@PostMapping(value = "/findAllContact", produces = "application/json")
-	public ResponseEntity<Map<String, Object>> findAllContact(@RequestParam("page") Integer page,
-			@RequestParam("size") Integer size) {
+	public RestResponse findAllContact(@RequestParam("page") Integer page, @RequestParam("size") Integer size) {
+
 		log.info("Fetching all contacts, page: {}, size: {}", page, size);
+
 		try {
 			List<ContactUsResponseModel> contactUsModelResponse = contactUsService.findAllContact(page, size);
-			return ResponseEntity.ok(RestResponce.build().data(contactUsModelResponse).success(200)
-					.message("Fetched contact list successfully.").getResponse());
+			long totalCount = contactUsService.countAllContact();
+
+			if (contactUsModelResponse.isEmpty()) {
+				return RestResponse.build().withError("No contact records found.").withPageNumber(page)
+						.withPageSize(size).withTotalRecords(totalCount).withData(contactUsModelResponse);
+			}
+
+			return RestResponse.build().withSuccess("Fetched contact list successfully.").withPageNumber(page)
+					.withPageSize(size).withTotalRecords(totalCount).withData(contactUsModelResponse);
+
 		} catch (Exception e) {
 			log.error("Error fetching contact list: {}", e.getMessage(), e);
+			return RestResponse.build().withError("Fetching contact list failed: " + e.getMessage());
+		}
+	}
+
+	// UPDATE STATUS & REMARK {ID}
+	@Operation(summary = "Update contact status and remark", description = "Updates both status (PENDING, RESOLVED, CLOSED) and remark of a contact submission by ID.")
+	@PutMapping(value = "/updateStatusAndRemark/{id}", produces = "application/json")
+	public ResponseEntity<Map<String, Object>> updateStatusAndRemark(@PathVariable("id") int id,
+			@RequestParam("status") Status status, @RequestParam(value = "remark", required = false) String remark) {
+
+		log.info("Updating contact ID: {}, New Status: {}, Remark: {}", id, status, remark);
+		try {
+			contactUsService.updateStatusAndRemark(id, status, remark);
+			return ResponseEntity.ok(RestResponce.build().success(200)
+					.message("Contact status and remark updated successfully").getResponse());
+		} catch (IllegalArgumentException e) {
+			return ResponseEntity.badRequest()
+					.body(RestResponce.build().error(400).message(e.getMessage()).getResponse());
+		} catch (Exception e) {
+			log.error("Error updating contact status and remark: ", e);
 			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(RestResponce.build().error(500)
-					.message("Fetching contact list failed: " + e.getMessage()).getResponse());
+					.message("Failed to update contact status and remark: " + e.getMessage()).getResponse());
 		}
 	}
 }

@@ -1,5 +1,6 @@
 package com.virtustrike.gaming.pvt.software.repo.custom.impl;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -29,46 +30,90 @@ public class GameCustomRepoImpl implements GameCustomRepo {
 
 	@Override
 	public List<Game> filterGames(Integer centerId, String keyword, GameStatus status, Integer page, Integer size,
-			Integer startdate, Integer enddate, String sortBy, String sortDir) {
+	                              Integer startDate, Integer endDate, String sortBy, String sortDir) {
+	    CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+	    CriteriaQuery<Game> cq = cb.createQuery(Game.class);
+	    Root<Game> root = cq.from(Game.class);
 
-		CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-		CriteriaQuery<Game> cq = cb.createQuery(Game.class);
-		Root<Game> root = cq.from(Game.class);
+	    List<Predicate> predicates = new ArrayList<>();
 
-		List<Predicate> predicates = new ArrayList<>();
+	    if (centerId != null) {
+	        predicates.add(cb.equal(root.get("center").get("id"), centerId));
+	    }
 
-		if (centerId != null) {
-			predicates.add(cb.equal(root.get("center").get("id"), centerId));
-		}
+	    if (keyword != null && !keyword.trim().isEmpty()) {
+	        Predicate nameLike = cb.like(cb.lower(root.get("name")), "%" + keyword.toLowerCase() + "%");
+	        Predicate descLike = cb.like(cb.lower(root.get("description")), "%" + keyword.toLowerCase() + "%");
+	        predicates.add(cb.or(nameLike, descLike));
+	    }
 
-		if (keyword != null && !keyword.trim().isEmpty()) {
-			Predicate nameLike = cb.like(cb.lower(root.get("name")), "%" + keyword.toLowerCase() + "%");
-			Predicate descLike = cb.like(cb.lower(root.get("description")), "%" + keyword.toLowerCase() + "%");
-			predicates.add(cb.or(nameLike, descLike));
-		}
+	    if (status != null) {
+	        predicates.add(cb.equal(root.get("status"), status));
+	    }
 
-		if (status != null) {
-			predicates.add(cb.equal(root.get("status"), status));
-		}
+	    if (startDate != null) {
+	        predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"), java.sql.Date.valueOf(LocalDate.ofEpochDay(startDate))));
+	    }
 
-//		if (startdate != -1) {
-//			predicates.add(cb.equal( new Date(root.get("cretedAt")),startdate ));
-//		}
+	    if (endDate != null) {
+	        predicates.add(cb.lessThanOrEqualTo(root.get("createdAt"), java.sql.Date.valueOf(LocalDate.ofEpochDay(endDate))));
+	    }
 
-		cq.where(predicates.toArray(new Predicate[0]));
+	    cq.where(predicates.toArray(new Predicate[0])) ;
 
-		// Sorting
-		if ("desc".equalsIgnoreCase(sortDir)) {
-			cq.orderBy(cb.desc(root.get(sortBy)));
-		} else {
-			cq.orderBy(cb.asc(root.get(sortBy)));
-		}
+	    // Sorting
+	    try {
+	        if ("desc".equalsIgnoreCase(sortDir)) {
+	            cq.orderBy(cb.desc(root.get(sortBy)));
+	        } else {
+	            cq.orderBy(cb.asc(root.get(sortBy)));
+	        }
+	    } catch (IllegalArgumentException ex) {
+	        log.warn("Invalid sortBy field: {}", sortBy);
+	    }
 
-		// Pagination
-		TypedQuery<Game> query = entityManager.createQuery(cq);
-		query.setFirstResult(page * size);
-		query.setMaxResults(size);
+	    TypedQuery<Game> query = entityManager.createQuery(cq);
+	    query.setFirstResult(Math.max(0, page) * size);
+	    query.setMaxResults(size);
 
-		return query.getResultList();
+	    return query.getResultList();
 	}
+
+	@Override
+	public long countFilteredGames(Integer centerId, String keyword, GameStatus status, Integer startDate, Integer endDate) {
+	    CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+	    CriteriaQuery<Long> cq = cb.createQuery(Long.class);
+	    Root<Game> root = cq.from(Game.class);
+
+	    List<Predicate> predicates = new ArrayList<>();
+
+	    if (centerId != null) {
+	        predicates.add(cb.equal(root.get("center").get("id"), centerId));
+	    }
+
+	    if (keyword != null && !keyword.trim().isEmpty()) {
+	        Predicate nameLike = cb.like(cb.lower(root.get("name")), "%" + keyword.toLowerCase() + "%");
+	        Predicate descLike = cb.like(cb.lower(root.get("description")), "%" + keyword.toLowerCase() + "%");
+	        predicates.add(cb.or(nameLike, descLike));
+	    }
+
+	    if (status != null) {
+	        predicates.add(cb.equal(root.get("status"), status));
+	    }
+
+	    if (startDate != null) {
+	        predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"), java.sql.Date.valueOf(LocalDate.ofEpochDay(startDate))));
+	    }
+
+	    if (endDate != null) {
+	        predicates.add(cb.lessThanOrEqualTo(root.get("createdAt"), java.sql.Date.valueOf(LocalDate.ofEpochDay(endDate))));
+	    }
+
+	    cq.select(cb.count(root)).where(predicates.toArray(new Predicate[0]));
+
+	    return entityManager.createQuery(cq).getSingleResult();
+	}
+
+	  
+	
 }

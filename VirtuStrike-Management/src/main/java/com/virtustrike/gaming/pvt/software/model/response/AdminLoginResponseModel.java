@@ -7,6 +7,5 @@ public class AdminLoginResponseModel {
 	private String email;
 	private String password;
 	private String fullName;
-
-	private String mobileNumber;	
+	private String mobileNumber;
 }

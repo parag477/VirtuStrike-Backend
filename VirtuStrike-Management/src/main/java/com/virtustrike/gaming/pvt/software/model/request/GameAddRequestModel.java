@@ -7,11 +7,10 @@ import lombok.Data;
 
 @Data
 public class GameAddRequestModel {
-
 	private String name;
 	private String description;
-    private BigDecimal pricePerHour;
+	private BigDecimal pricePerHour;
 	private int maxPlayers;
-	private int centerId; 
-    private List<String> imageUrl;
+	private int centerId;
+	private List<String> imageUrl;
 }

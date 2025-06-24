@@ -193,4 +193,9 @@ public class UserService {
 			throw new Exception("Failed to update password");
 		}
 	}
+
+	public long countAllUser() {
+		// TODO Auto-generated method stub
+		return userRepo.countAllUsers();
+	}
 }

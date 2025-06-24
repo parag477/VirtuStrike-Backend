@@ -6,10 +6,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.virtustrike.gaming.pvt.software.model.request.AdminLoginRequestModel;
@@ -18,6 +18,8 @@ import com.virtustrike.gaming.pvt.software.model.response.AdminLoginResponseMode
 import com.virtustrike.gaming.pvt.software.model.response.AdminUpdateResponseModel;
 import com.virtustrike.gaming.pvt.software.response.RestResponse;
 import com.virtustrike.gaming.pvt.software.service.AdminService;
+
+import io.swagger.v3.oas.annotations.Operation;
 
 @Controller
 @RestController
@@ -35,25 +37,25 @@ public class AdminController {
 	}
 
 	// ADMIN LOGIN
-	@RequestMapping(method = RequestMethod.POST, value = "/login", consumes = "application/json", produces = "application/json")
-	public RestResponse login(@RequestBody AdminLoginRequestModel adminLoginRequestModle) {
+	@Operation(summary = "Admin login", description = "Logs in an admin using mobile number and password")
+	@PostMapping(value = "/sign-in", consumes = "application/json", produces = "application/json")
+	public RestResponse signIn(@RequestBody AdminLoginRequestModel adminLoginRequestModle) {
 		logger.info("Admin login attempt:{} ", adminLoginRequestModle.getMobileNumber());
 		try {
 			AdminLoginResponseModel admin = adminService.login(adminLoginRequestModle);
 
 			return RestResponse.success().withSuccess("login successfully", admin);
 		} catch (Exception e) {
-			logger.error(e.getMessage(), e, e);
+
+			logger.error("Admin login failed: {}", e.getMessage(), e);
 			return RestResponse.build().withError(e.getMessage());
 		}
 	}
 
 	// UPDATE ADMIN PROFILE
-	@PutMapping(value = "/{id}")
-	// @RequestMapping(method = RequestMethod.PUT, value = "/update", consumes =
-	// "application/json", produces = "application/json")
+	@Operation(summary = "Update admin profile", description = "Updates the admin profile using the provided ID and request data")
+	@PutMapping(value = "/{id}", consumes = "application/json", produces = "application/json")
 	public RestResponse admin(@PathVariable("id") int id, @RequestBody AdminUpdateRequestModel updateRequest) {
-
 		logger.info("Admin update requested for ID: {}", id);
 		logger.info("Admin update : {} ", updateRequest.getId());
 
@@ -65,7 +67,7 @@ public class AdminController {
 			return RestResponse.success().withSuccess(" Admin profile Update succesfully", updatedAdmin);
 
 		} catch (Exception e) {
-			logger.error(e.getMessage(), e, e);
+			logger.error("Admin update failed for ID {}: {}", id, e.getMessage(), e);
 			return RestResponse.build().withError(e.getMessage());
 		}
 	}

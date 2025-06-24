@@ -51,11 +51,11 @@ public class BookingDetailCustomRepoImpl implements BookingDetailsCustomRepo {
 			query.append(" p.paymentStatus = :paymentStatus ");
 		}
 
-//        if (paymentStatus != null) {
-//            query.append(isWhereAdded ? " AND " : " WHERE ");
-//            isWhereAdded = true;
-//            query.append(" b.paymentStatus = :paymentStatus ");
-//        }
+       // if (paymentStatus != null) {
+       // query.append(isWhereAdded ? " AND " : " WHERE ");
+       // isWhereAdded = true;
+       // query.append(" b.paymentStatus = :paymentStatus ");
+       // }
 
 		// Sorting logic
 		if (sortBy != null && !sortBy.trim().isEmpty()) {
@@ -78,5 +78,45 @@ public class BookingDetailCustomRepoImpl implements BookingDetailsCustomRepo {
 			query.setFirstResult(page * size);
 			query.setMaxResults(size);
 		}
+	}
+	
+	@Override
+	public long countFilteredBookings(Integer centerId, LocalDate slotDate, PaymentStatus paymentStatus) {
+	    StringBuilder queryStr = new StringBuilder("SELECT COUNT(b) FROM BookingDetail b JOIN b.payment p");
+	    
+	    boolean isWhereAdded = false;
+
+	    if (centerId != null) {
+	        queryStr.append(isWhereAdded ? " AND" : " WHERE");
+	        queryStr.append(" b.center.id = :centerId");
+	        isWhereAdded = true;
+	    }
+
+	    if (slotDate != null) {
+	        queryStr.append(isWhereAdded ? " AND" : " WHERE");
+	        queryStr.append(" DATE(b.slotDate) = :slotDate");
+	        isWhereAdded = true;
+	    }
+
+	    if (paymentStatus != null) {
+	        queryStr.append(isWhereAdded ? " AND" : " WHERE");
+	        queryStr.append(" p.paymentStatus = :paymentStatus");
+	    }
+
+	    TypedQuery<Long> query = entityManager.createQuery(queryStr.toString(), Long.class);
+
+	    if (centerId != null) {
+	        query.setParameter("centerId", centerId);
+	    }
+
+	    if (slotDate != null) {
+	        query.setParameter("slotDate", java.sql.Date.valueOf(slotDate));
+	    }
+
+	    if (paymentStatus != null) {
+	        query.setParameter("paymentStatus", paymentStatus);
+	    }
+
+	    return query.getSingleResult();
 	}
 }

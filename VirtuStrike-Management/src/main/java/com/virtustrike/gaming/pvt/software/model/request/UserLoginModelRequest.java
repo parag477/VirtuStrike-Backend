@@ -4,6 +4,6 @@ import lombok.Data;
 
 @Data
 public class UserLoginModelRequest {
-	private  String mobileNumber;
-	private String  password;
+	private String mobileNumber;
+	private String password;
 }

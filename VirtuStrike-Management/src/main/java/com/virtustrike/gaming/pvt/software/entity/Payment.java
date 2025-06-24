@@ -40,6 +40,6 @@ public class Payment implements Serializable {
 	private List<BookingDetail> bookingDetails;
 
 	public enum PaymentStatus {
-		SUCCESS, PENDING, FAILED
+		PAID, PENDING, FAILED
 	}
 }

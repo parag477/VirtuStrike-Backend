@@ -1,10 +1,8 @@
 package com.virtustrike.gaming.pvt.software.converter.model;
 
-import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 
@@ -49,7 +47,7 @@ public class GameEntityToModelConverter {
 		return gameResponseList;
 	}
 
-	// find Game
+	// FIND GAME
 	public GameResponseModel findgame(Game gameToAdd) {
 
 		log.debug("Fetched Game ID: " + gameToAdd.getId());
@@ -63,15 +61,13 @@ public class GameEntityToModelConverter {
 		response.setMaxPlayers(gameToAdd.getMaxPlayers());
 		if (gameToAdd.getCenter() != null) {
 			response.setCenterId(gameToAdd.getCenter().getId());
-			response.setCenterName(gameToAdd.getCenter().getCenterName()); // Assuming Center has a name
+			response.setCenterName(gameToAdd.getCenter().getCenterName()); 
 		}
-
 		response.setStatus(gameToAdd.getStatus());
 		response.setImageUrl(gameToAdd.getImageUrl());
 		response.setCreatedAt(gameToAdd.getCreatedAt());
 
 		// If center is a full object
-
 		return response;
 	}
 }

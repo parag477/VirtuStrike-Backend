@@ -10,20 +10,22 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 public class WebConfig {
 
 	@Bean
-	public WebMvcConfigurer corsConfigurer() {
+	public WebMvcConfigurer webMvcConfigurer() {
 		return new WebMvcConfigurer() {
+
 			@Override
 			public void addCorsMappings(CorsRegistry registry) {
 				registry.addMapping("/**")
 						.allowedOrigins("http://localhost:4200", "http://127.0.0.1:5500", "http://localhost:8086")
 						.allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS").allowedHeaders("*")
-						.allowCredentials(true); // if you're using cookies or auth tokens
+						.allowCredentials(false); // "true"
 			}
 
 			@Override
 			public void addResourceHandlers(ResourceHandlerRegistry registry) {
 				registry.addResourceHandler("/unique-master/**")
 						.addResourceLocations("classpath:/static/unique-master/");
+
 				registry.addResourceHandler("/assets/**")
 						.addResourceLocations("classpath:/static/unique-master/assets/");
 			}

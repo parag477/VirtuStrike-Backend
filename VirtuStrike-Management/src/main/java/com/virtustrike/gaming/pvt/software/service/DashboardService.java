@@ -38,7 +38,7 @@ public class DashboardService {
 	public long totalUsers() {
 		return userRepository.count(); // counts all rows in user table
 	}
-//
+
 //	public Double getTodayRevenue() {
 //	    LocalDate today = LocalDate.now();
 //	    LocalDateTime startOfDay = today.atStartOfDay();
@@ -52,5 +52,15 @@ public class DashboardService {
 
 	public long getTodayRegisteredUsers() {
 		return userRepository.countUsersRegisteredToday();
+	}
+
+	public long countAllbookingDetail() {
+		
+		return userRepository.countUsersRegisteredToday();
+	}
+
+	public long countRecentUsers() {
+		  LocalDateTime fromDate = LocalDateTime.now().minusDays(2);
+		    return userRepository.countByCreatedAtAfter(fromDate);
 	}
 }

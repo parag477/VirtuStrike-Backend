@@ -1,6 +1,8 @@
 package com.virtustrike.gaming.pvt.software.entity;
 
 import java.io.Serializable;
+import java.time.LocalDate;
+
 import jakarta.persistence.*;
 import lombok.Data;
 
@@ -34,5 +36,26 @@ public class ContactUs implements Serializable {
 
 	@Column(name = "subject")
 	private String subject;
+	 @Enumerated(EnumType.STRING)
+	    @Column(nullable = true, columnDefinition = "enum('PENDING','RESOLVED','CLOSED') default 'PENDING'")
+	    private Status status = Status.PENDING;
 
+
+
+	    @Column(name = "submitted_on")
+	    private LocalDate submittedOn;
+
+	    @PrePersist
+	    public void prePersist() {
+	        if (submittedOn == null) {
+	            submittedOn = LocalDate.now();
+	        }
+	    }
+	    private String remark;
+
+	    public enum Status {
+	        PENDING,
+	        RESOLVED,
+	        CLOSED
+	    }
 	}

@@ -3,6 +3,7 @@ package com.virtustrike.gaming.pvt.software.repo;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 import com.virtustrike.gaming.pvt.software.entity.Game;
 
@@ -10,6 +11,7 @@ import com.virtustrike.gaming.pvt.software.entity.Game;
 public interface GameRepo extends JpaRepository<Game, Integer> {
 
 	List<Game> findByNameAndCenterId(String name, int centerId);
-   
-}
 
+	@Query("SELECT COUNT(g) FROM Game g")
+	long countAllGames();
+}

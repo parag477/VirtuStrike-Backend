@@ -9,14 +9,11 @@ import com.virtustrike.gaming.pvt.software.model.response.AdminUpdateResponseMod
 @Component
 public class AdminEntityToModelConverter {
 
-	// find by admin
 	public static AdminLoginResponseModel LoginResponse(Admin admin) {
 		AdminLoginResponseModel adminLoginResponse = new AdminLoginResponseModel();
 		adminLoginResponse.setEmail(admin.getEmail());
-		
 		adminLoginResponse.setPassword(admin.getPassword());
 		adminLoginResponse.setFullName(admin.getFullName());
-
 		adminLoginResponse.setMobileNumber(admin.getMobileNumber());
 		return adminLoginResponse;
 	}
@@ -26,10 +23,8 @@ public class AdminEntityToModelConverter {
 		adminupdateResponse.setId(admin.getId());
 		adminupdateResponse.setEmail(admin.getEmail());
 		adminupdateResponse.setFullName(admin.getFullName());
-
 		adminupdateResponse.setMobileNumber(admin.getMobileNumber());
 		adminupdateResponse.setPassword(admin.getPassword());
-
 		return adminupdateResponse;
 	}
 }

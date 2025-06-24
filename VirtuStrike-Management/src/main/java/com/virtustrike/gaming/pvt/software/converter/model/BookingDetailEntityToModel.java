@@ -107,6 +107,48 @@ public class BookingDetailEntityToModel {
 		return responseList;
 	}
 
+	
+	//find by id
+		public BookingdetailResponseModel convertBooking(BookingDetail bookingDetail) {
+		    if (bookingDetail == null) return null;
+
+		    BookingdetailResponseModel response = new BookingdetailResponseModel();
+		    response.setId(bookingDetail.getId());
+
+		    if (bookingDetail.getUser() != null) {
+		        response.setFullName(bookingDetail.getUser().getFullName());
+		    }
+
+		    if (bookingDetail.getGame() != null) {
+		        response.setGameName(bookingDetail.getGame().getName());
+		        response.setPrice(bookingDetail.getGame().getPricePerHour());
+		    }
+
+		    response.setSlotDate(bookingDetail.getSlotDate());
+		    response.setBookingDate(bookingDetail.getBookingDate());
+		    response.setPlayer(bookingDetail.getPlayer());
+
+		    BigDecimal totalPrice = (response.getPrice() != null)
+		            ? response.getPrice().multiply(BigDecimal.valueOf(bookingDetail.getPlayer()))
+		            : BigDecimal.ZERO;
+		    response.setTotalPrice(totalPrice.doubleValue());
+
+		    if (bookingDetail.getCenter() != null) {
+		        response.setCenterName(bookingDetail.getCenter().getCenterName());
+		    }
+
+		    if (bookingDetail.getPayment() != null) {
+		        response.setPaymentStatus(bookingDetail.getPayment().getPaymentStatus());
+		        response.setPaymentMethod(bookingDetail.getPayment().getPaymentMethod());
+		        response.setTransactionId(bookingDetail.getPayment().getTransectionId());
+		        response.setPaidAt(bookingDetail.getPayment().getPaidAt());
+		    }
+
+		    return response;
+		}
+
+		
+		
 	public BookingdetailResponseModel bookingconformation(BookingDetail data) {
 		if (data == null)
 			return null;

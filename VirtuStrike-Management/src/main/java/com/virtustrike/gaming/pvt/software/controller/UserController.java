@@ -2,6 +2,7 @@ package com.virtustrike.gaming.pvt.software.controller;
 
 import com.virtustrike.gaming.pvt.software.model.request.*;
 import com.virtustrike.gaming.pvt.software.model.response.UserModelResponse;
+import com.virtustrike.gaming.pvt.software.response.RestResponse;
 import com.virtustrike.gaming.pvt.software.response.config.RestResponce;
 import com.virtustrike.gaming.pvt.software.service.UserService;
 
@@ -42,44 +43,32 @@ public class UserController {
 		}
 	}
 
-	// USER SIGN IN
-//	@Operation(summary = "User Sign-In", description = "Validates user credentials and returns user details upon successful authentication")
-//	@PostMapping(value = "/sign-in", consumes = "application/json", produces = "application/json")
-//	public ResponseEntity<Object> login(@RequestBody UserLoginModelRequest userRequestModel) {
-//		log.info("User Sign-In: Attempting sign-in for username: {}", userRequestModel.getUserName());
-//
-//		try {
-//			UserModelResponse response = userService.login(userRequestModel);
-//
-//			if (response != null) {
-//				return ResponseEntity.ok(
-//						RestResponce.build().data(response).success(200).message("Sign-In Successful").getResponse());
-//			} else {
-//				return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
-//						.body(RestResponce.build().error(401).message("Invalid username or password").getResponse());
-//			}
-//		} catch (Exception e) {
-//			log.error("User Sign-In: Error during login: {}", e.getMessage(), e);
-//			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(
-//					RestResponce.build().error(500).message("Sign-In failed due to an internal error.").getResponse());
-//		}
-//	}
-
 	// FIND ALL USER
 	@Operation(summary = "Fetch paginated list of users", description = "Retrieves all user details in a paginated format using page number and page size")
 	@GetMapping(value = "/findAllUser", produces = "application/json")
-	public ResponseEntity<Object> findAllUser(@RequestParam("page") Integer page, @RequestParam("size") Integer size) {
+	public RestResponse findAllUser(@RequestParam("page") Integer page, @RequestParam("size") Integer size) {
+
 		log.info("Fetch Users: page={}, size={}", page, size);
+
 		try {
 			List<UserModelResponse> userResponseModel = userService.findAllUser(page, size);
-			log.info("Fetch Users: Retrieved {} users.", userResponseModel.size());
-			return new ResponseEntity<>(userResponseModel, HttpStatus.OK);
+			long totalUserCount = userService.countAllUser();
+
+			if (userResponseModel.isEmpty()) {
+				return RestResponse.build().withError("No users found.").withPageNumber(page).withPageSize(size)
+						.withTotalRecords(totalUserCount).withData(userResponseModel);
+			}
+
+			return RestResponse.build().withSuccess("Users fetched successfully.").withPageNumber(page)
+					.withPageSize(size).withTotalRecords(totalUserCount).withData(userResponseModel);
+
 		} catch (Exception e) {
 			log.error("Fetch Users: Error occurred - {}", e.getMessage(), e);
-			return new ResponseEntity<>("Error fetching users:" + e.getMessage(), HttpStatus.INTERNAL_SERVER_ERROR);
+			return RestResponse.build().withError("An error occurred while fetching users: " + e.getMessage());
 		}
 	}
-
+	
+	
 	// FORGOT USER PASSWORD
 	@Operation(summary = "Forgot password", description = "Updates the password for a user who has forgotten their credentials")
 	@PutMapping(value = "/forgotUserPassword", consumes = "application/json", produces = "application/json")

@@ -111,4 +111,14 @@ public class GameService {
 		List<GameResponseModel> response = gameEntityToModelConverter.findAllGames(filteredGames);
 		return response;
 	}
+
+	public long countAllGames() {
+
+		return gameRepo.countAllGames();
+	}
+
+	public long countFilteredGames(Integer centerId, String keyword, GameStatus status, Integer startDate, Integer endDate) {
+	    return gameCustomRepo.countFilteredGames(centerId, keyword, status, startDate, endDate);
+	}
+
 }
