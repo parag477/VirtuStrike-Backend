@@ -1,7 +1,5 @@
 package com.virtustrike.gaming.pvt.software.entity;
 
-import java.sql.Time;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
@@ -10,7 +8,7 @@ import lombok.Data;
 
 @Data
 @Entity
-@Table(name = "slot") // ✅ Use actual table name from your DB
+@Table(name = "slot") 
 public class Slot {
 
     @Id

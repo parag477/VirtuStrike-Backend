@@ -5,28 +5,27 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-import java.sql.Timestamp;
-import java.time.LocalDateTime;
-import java.time.LocalTime;
+import java.util.Date;
+import java.util.List;
 
+@Data
 @Entity
 @Table(name = "booking_detail")
-@Data
+@NamedQuery(name = "BookingDetail.findAll", query = "SELECT b FROM BookingDetail b")
 public class BookingDetail implements Serializable {
-
 	private static final long serialVersionUID = 1L;
 
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	@Column(name = "id")
-	private Integer id;
+	private int id;
 
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "slot") // references `slot` column which holds FK to Slot table
-	private Slot slot;
+	@Temporal(TemporalType.TIMESTAMP)
+	@Column(name = "booking_date", columnDefinition = "datetime DEFAULT CURRENT_TIMESTAMP")
+	private Date bookingDate;
 
-	@Column(name = "booking_date")
-	private Timestamp bookingDate;
+	@Enumerated(EnumType.STRING)
+	@Column(name = "booking_status", columnDefinition = "enum('COMPLETED','CONFIRMED','PENDING')")
+	private BookingStatus bookingStatus;
 
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "center_id")
@@ -36,28 +35,36 @@ public class BookingDetail implements Serializable {
 	@JoinColumn(name = "game_id")
 	private Game game;
 
-	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "user_id")
-	private User user;
+	@Column(nullable = false)
+	private int player;
 
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "payment_id")
-	private Payment payment;
+	@JoinColumn(name = "slot")
+	private Slot slot;
 
+	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "slot_date")
-	private Timestamp slotDate;
+	private Date slotDate;
 
-	@Column(name = "booking_Status")
-	@Enumerated(EnumType.STRING)
-	private BookingStatus status;
+
 
 	@Column(name = "total_price", precision = 38, scale = 2)
 	private BigDecimal totalPrice;
 
-	@Column(name = "player", nullable = false)
-	private Integer player;
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "user_id")
+	private User user;
 
+	
+
+	@OneToMany(mappedBy = "bookingDetail", cascade = CascadeType.ALL, orphanRemoval = true)
+	private List<Boking> bokings;
+
+	// Enum for booking status
 	public enum BookingStatus {
-		COMPLETED, CONFIRMED, PENDING
+		COMPLETED,
+		CONFIRMED,
+		PENDING
 	}
+	
 }

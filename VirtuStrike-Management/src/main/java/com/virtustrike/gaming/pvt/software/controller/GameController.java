@@ -41,7 +41,7 @@ public class GameController {
 
 	// ADD GAME WITH IMAGES
 	@Operation(summary = "Add a game with photos", description = "Adds a new game with uploaded images")
-	@PostMapping(value = "/addgameWithPhotos", consumes = MediaType.MULTIPART_FORM_DATA_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
+	@PostMapping("/addgameWithPhotos")
 	public RestResponse addGameWithPhotos(@RequestParam("GameAddRequestModelJson") String addGameRequestModelJson,
 			@RequestParam("gameImageFiles") List<MultipartFile> gameImageFiles) {
 
@@ -49,7 +49,6 @@ public class GameController {
 		try {
 			GameAddRequestModel requestModel = objectMapper.readValue(addGameRequestModelJson,
 					GameAddRequestModel.class);
-			LOGGER.info("Saving game data with name: {}", requestModel.getName());
 
 			if (gameImageFiles != null && !gameImageFiles.isEmpty()) {
 				for (MultipartFile imageFile : gameImageFiles) {
@@ -58,14 +57,11 @@ public class GameController {
 								.withError("File size exceeds limit: " + fileService.getFileMaxSize() + " bytes");
 					}
 
-					File uploadDir = new File("GameImages");
-					if (!uploadDir.exists()) {
-						uploadDir.mkdirs();
-					}
-
-					String imagePath = fileService.saveFile(imageFile.getBytes(), "GameImages",
-							FilenameUtils.getExtension(imageFile.getOriginalFilename()));
-					imagePaths.add(imagePath);
+					String fullPath = fileService.saveFile(imageFile.getBytes(), "GameImages",
+					        FilenameUtils.getExtension(imageFile.getOriginalFilename()));
+					String fileName = FilenameUtils.getName(fullPath);
+					String publicUrl = "http://localhost:8086/images/GameImages/" + fileName;
+					imagePaths.add(publicUrl);
 				}
 				requestModel.setImageUrl(imagePaths);
 			}
@@ -74,7 +70,8 @@ public class GameController {
 			return RestResponse.build().withSuccess("Game added successfully", response);
 
 		} catch (Exception e) {
-			imagePaths.forEach(path -> FileUtils.deleteQuietly(new File(path)));
+			// Cleanup on error
+			imagePaths.forEach(path -> FileUtils.deleteQuietly(new File("storage" + path)));
 			LOGGER.error("Failed to save game: {}", e.getMessage(), e);
 			return RestResponse.build().withError(e.getMessage());
 		}
@@ -103,7 +100,7 @@ public class GameController {
 		LOGGER.info("Fetching all games - page: {}, size: {}", page, size);
 		try {
 			List<GameResponseModel> allGames = gameService.findAllGames(page, size);
-			long totalCount = gameService.countAllGames(); // Service method to get total game count
+			long totalCount = gameService.countAllGames();
 
 			if (allGames.isEmpty()) {
 				return RestResponse.build().withError("No games found.").withPageNumber(page).withPageSize(size)
@@ -134,7 +131,7 @@ public class GameController {
 		}
 	}
 
-    // FILTER ALL GAME
+	// FILTER ALL GAME
 	@Operation(summary = "Filter games", description = "Fetches games matching filter criteria")
 	@GetMapping(value = "/FindAllFilter", produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse getFilter(@RequestParam(required = false) Integer centerId,

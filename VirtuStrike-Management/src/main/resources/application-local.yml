@@ -50,4 +50,4 @@ logging:
     com.virtustrike.gaming.pvt.software: DEBUG
 
 app: 
-  max-file-size: 5000000
+  max-file-size: 5242880

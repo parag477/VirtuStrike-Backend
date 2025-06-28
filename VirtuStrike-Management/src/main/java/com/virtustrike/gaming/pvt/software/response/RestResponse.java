@@ -9,7 +9,7 @@ import com.virtustrike.gaming.pvt.software.response.RestResponse;
 import com.virtustrike.gaming.pvt.software.util.DateHelper;
 
 public class RestResponse implements Map<String, Object> {
-	
+
 	public static final String KEY_STATUS = "status";
 
 	public static final String KEY_STATUS_CODE = "statusCode";

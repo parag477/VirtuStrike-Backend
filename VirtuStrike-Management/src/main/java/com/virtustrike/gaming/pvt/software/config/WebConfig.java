@@ -18,16 +18,12 @@ public class WebConfig {
 				registry.addMapping("/**")
 						.allowedOrigins("http://localhost:4200", "http://127.0.0.1:5500", "http://localhost:8086")
 						.allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS").allowedHeaders("*")
-						.allowCredentials(false); // "true"
+						.allowCredentials(false);
 			}
 
 			@Override
 			public void addResourceHandlers(ResourceHandlerRegistry registry) {
-				registry.addResourceHandler("/unique-master/**")
-						.addResourceLocations("classpath:/static/unique-master/");
-
-				registry.addResourceHandler("/assets/**")
-						.addResourceLocations("classpath:/static/unique-master/assets/");
+				registry.addResourceHandler("/GameImages/**").addResourceLocations("file:storage/GameImages/");
 			}
 		};
 	}

@@ -7,13 +7,13 @@ import org.springframework.context.annotation.Configuration;
 
 @Configuration
 public class RazorpayConfig {
-	@Value("${razorpay.keyId}")
-	private String keyId;
-	@Value("${razorpay.keySecret}")
-	private String keySecret;
-
-	@Bean
-	public RazorpayClient razorpayClient() throws Exception {
-		return new RazorpayClient(keyId, keySecret);
-	}
+//	@Value("${razorpay.keyId}")
+//	private String keyId;
+//	@Value("${razorpay.keySecret}")
+//	private String keySecret;
+//
+//	@Bean
+//	public RazorpayClient razorpayClient() throws Exception {
+//		return new RazorpayClient(keyId, keySecret);
+//	}
 }

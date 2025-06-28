@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.Date;
 
 import com.fasterxml.jackson.annotation.JsonFormat;
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.virtustrike.gaming.pvt.software.entity.Game;
 
 import lombok.Data;
@@ -20,5 +21,6 @@ public class GameResponseModel {
 	private Game.GameStatus status;
 	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss")
 	private Date createdAt;
+	@JsonProperty("image_url")
 	private String imageUrl;
 }

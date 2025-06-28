@@ -1,36 +1,45 @@
 package com.virtustrike.gaming.pvt.software.controller;
 
+import com.razorpay.Order;
 import com.virtustrike.gaming.pvt.software.service.PaymentService;
-import org.springframework.beans.factory.annotation.Autowired;
+import com.razorpay.RazorpayException;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/payment")
-@CrossOrigin(origins = "*")
+//@CrossOrigin(origins = "*")
 public class PaymentController {
 
-//    @Autowired
-//    private PaymentService paymentService;
-//
-//    // Create Razorpay order based on player count
-//    @PostMapping("/create")
-//    public Map<String, Object> createOrder(
-//            @RequestParam("bookingId") Integer bookingId,
-//            @RequestParam("players") Integer players
-//    ) throws Exception {
-//        return paymentService.createRazorpayOrder(bookingId, players);
-//    }
-//
-//    // Save payment status after success
-//    @PostMapping("/success")
-//    public String paymentSuccess(
-//            @RequestParam String razorpayPaymentId,
-//            @RequestParam String razorpayOrderId,
-//            @RequestParam Integer bookingId
-//    ) {
-////        paymentService.savePaymentInfo(razorpayPaymentId, razorpayOrderId, bookingId);
-////        return "Payment successful and saved!";
-	// }
+	private final PaymentService paymentService;
+
+	@Value("${razorpay.key_id}")
+	private String keyId;
+
+	public PaymentController(PaymentService paymentService) {
+		this.paymentService = paymentService;
+	}
+
+	// Create Razorpay Order
+	@PostMapping("/create")
+	public ResponseEntity<?> createOrder(@RequestParam int bookingDetailId) {
+		try {
+			Map<String, Object> order = paymentService.createRazorpayOrder(bookingDetailId);
+			return ResponseEntity.ok(order);
+		} catch (Exception e) {
+			e.printStackTrace(); // ✅ See full error in console
+			return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
+		}
+	}
+	
+	@PostMapping("/success")
+	 public ResponseEntity<?> paymentSuccess(@RequestBody Map<String, Object> payload) {
+		return paymentService.processSuccessfulPayment(payload)  ;
+	}
+
+
 }

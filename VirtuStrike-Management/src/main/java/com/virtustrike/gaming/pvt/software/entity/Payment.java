@@ -1,45 +1,46 @@
 package com.virtustrike.gaming.pvt.software.entity;
 
+import java.io.Serializable;
 import jakarta.persistence.*;
 import lombok.Data;
 
-import java.io.Serializable;
-import java.sql.Timestamp;
+import java.math.BigDecimal;
+import java.util.Date;
 import java.util.List;
 
-@Entity
+/**
+ * The persistent class for the payment database table.
+ * 
+ */
 @Data
-@Table(name = "payment")
+@Entity
 @NamedQuery(name = "Payment.findAll", query = "SELECT p FROM Payment p")
 public class Payment implements Serializable {
 	private static final long serialVersionUID = 1L;
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
+
+	private BigDecimal amount;
+
+//	@Column(name = "booking_id")
+//	private int bookingId;
 
 	@Temporal(TemporalType.TIMESTAMP)
 	@Column(name = "paid_at")
-	private Timestamp paidAt;
+	private Date paidAt;
 
-	@Column(name = "payment_method", nullable = false)
+	@Column(name = "payment_method")
 	private String paymentMethod;
 
-	@Enumerated(EnumType.STRING)
-	@Column(name = "payment_status", nullable = false)
-	private PaymentStatus paymentStatus;
+	@Column(name = "payment_status")
+	private String paymentStatus;
 
 	@Column(name = "transection_id")
 	private String transectionId;
 
-	@Column(name = "user_id", nullable = false)
-	private int userId;
+	@OneToOne
+	@JoinColumn(name = "booking_id", referencedColumnName = "id")
+	private BookingDetail bookingDetail;
 
-	// bi-directional many-to-one association to BookingDetail
-	@OneToMany(mappedBy = "payment", cascade = CascadeType.ALL, orphanRemoval = true)
-	private List<BookingDetail> bookingDetails;
-
-	public enum PaymentStatus {
-		PAID, PENDING, FAILED
-	}
 }

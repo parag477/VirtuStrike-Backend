@@ -1,5 +1,6 @@
 package com.virtustrike.gaming.pvt.software.converter.entity;
 
+import java.io.File;
 import java.util.List;
 
 import org.slf4j.Logger;
@@ -29,6 +30,10 @@ public class GameModelToEntityConverter {
 
 	private final Logger LOGGER = LoggerFactory.getLogger(GameController.class);
 
+	private String extractFileNameOnly(String fullPath) {
+	    return new File(fullPath).getName();
+	}
+	
 	// ADD GAMES
 	public Game addGame(GameAddRequestModel gameAddRequestModel) {
 		// Check if game with same name already exists at the center
@@ -89,7 +94,7 @@ public class GameModelToEntityConverter {
 		}
 
 		if (requestModel.getImageUrl() != null && !requestModel.getImageUrl().isEmpty()) {
-			existingGame.setImageUrl(requestModel.getImageUrl());
+			existingGame.setImageUrl(extractFileNameOnly(requestModel.getImageUrl()));
 		}
 		return gameRepo.save(existingGame);
 	}

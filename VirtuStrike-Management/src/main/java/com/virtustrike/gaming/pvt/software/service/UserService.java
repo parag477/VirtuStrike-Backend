@@ -39,16 +39,6 @@ public class UserService {
 
 	@Transactional
 	public void signup(UserSignupModelRequest request) throws Exception {
-		// ✅ Check for duplicate email
-//	    if (userRepo.findByEmailUser(request.getEmail()) != null) {
-//	        throw new Exception("Email already exists, please try another.");
-//	    }
-//
-//	    // ✅ Check for duplicate mobile number
-//	    if (userRepo.findByMobileNumberUser(request.getMobileNumber()) != null) {
-//	        throw new Exception("Mobile number already exists, please try another.");
-//	    }
-
 		// ✅ Create and Save User
 	    User user = new User();
 	    user.setFullName(request.getFullName());
@@ -75,40 +65,6 @@ public class UserService {
 
 	    userRoleRepo.save(userRole);
 	}
-//	public void signup(UserSignupModelRequest userModelRequest) throws Exception {
-//	    // Validation steps (already added)
-//		
-//		User userEmail = userRepo
-//				.findByEmailUser(userModelRequest.getEmail());
-//		if (userEmail != null) {
-//			throw new Exception("Email already exists, please try another.");
-//		}
-//
-//		User userMobileNumber = userRepo.findByMobileNumberUser(userModelRequest.getMobileNumber());
-//		if (userMobileNumber != null) {
-//			throw new Exception("Mobile number already exists, please try another.");
-//		}
-//
-//	    // Create new user
-//	    User user = new User();
-//	    user.setFullName(userModelRequest.getFullName());
-//	    user.setEmail(userModelRequest.getEmail());
-//	    user.setMobileNumber(userModelRequest.getMobileNumber());
-//	    user.setPassword(userModelRequest.getPassword());
-//	    user.setGender(userModelRequest.getGender());
-//	    user.setDateOfBirth(userModelRequest.getDateOfBirth());
-//
-//	    // Generate OTP
-//	    int otp = (int)(Math.random() * 9000) + 1000;
-//	    user.setOtp(otp);
-//
-//	    // Save user
-//	    User savedUser = userRepo.save(user);
-//	    System.out.println("UserId saved: " + savedUser.getId());
-//
-//	    // Send SMS
-//	    smsService.sendOtp(user.getMobileNumber());
-//	}
 
 	public List<UserModelResponse> findAllUser(Integer page, Integer size) throws Exception {
 
@@ -141,13 +97,6 @@ public class UserService {
 			throw new Exception("User does not exist");
 		}
 		User user = userOptional.get();
-
-//	if (user.getIs_deleted() == 1) {
-//		throw new Exception("User already deleted");
-//	}
-//
-//	user.setIs_deleted(1);
-//	userRepo.save(user);
 		user.setIsDeleted((byte) (isActive ? 0 : 1));
 		userRepo.save(user);
 	}
