@@ -12,15 +12,19 @@ import lombok.Data;
 @Data
 public class GameResponseModel {
 	private int id;
-	private Integer centerId;
+	private Integer centerId; 
 	private String centerName;
 	private String name;
 	private String description;
 	private BigDecimal pricePerHour;
 	private int maxPlayers;
+	private int minPlayers;
 	private Game.GameStatus status;
-	@JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss")
+    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss")
 	private Date createdAt;
-	@JsonProperty("image_url")
+    @JsonProperty("image_url")
 	private String imageUrl;
+    @JsonProperty("video_url")
+    private String videoUrl;
+    private String story;
 }

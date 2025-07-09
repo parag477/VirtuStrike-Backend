@@ -36,7 +36,7 @@ public class AdminController {
 		logger.info("AdminController object created!");
 	}
 
-	// ADMIN LOGIN
+	// Admin Login
 	@Operation(summary = "Admin login", description = "Logs in an admin using mobile number and password")
 	@PostMapping(value = "/sign-in", consumes = "application/json", produces = "application/json")
 	public RestResponse signIn(@RequestBody AdminLoginRequestModel adminLoginRequestModle) {
@@ -52,7 +52,7 @@ public class AdminController {
 		}
 	}
 
-	// UPDATE ADMIN PROFILE
+	// Update Admin Profile
 	@Operation(summary = "Update admin profile", description = "Updates the admin profile using the provided ID and request data")
 	@PutMapping(value = "/{id}", consumes = "application/json", produces = "application/json")
 	public RestResponse admin(@PathVariable("id") int id, @RequestBody AdminUpdateRequestModel updateRequest) {

@@ -9,8 +9,11 @@ import lombok.Data;
 public class GameAddRequestModel {
 	private String name;
 	private String description;
+	private String story;
 	private BigDecimal pricePerHour;
 	private int maxPlayers;
+	private int minPlayers;
 	private int centerId;
 	private List<String> imageUrl;
+	private String videoUrl;
 }

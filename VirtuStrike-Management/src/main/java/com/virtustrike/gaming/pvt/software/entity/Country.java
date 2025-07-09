@@ -4,13 +4,6 @@ import java.io.Serializable;
 import jakarta.persistence.*;
 import lombok.Data;
 
-import java.util.List;
-
-
-/**
- * The persistent class for the country database table.
- * 
- */
 @Entity
 @Data
 @NamedQuery(name="Country.findAll", query="SELECT c FROM Country c")
@@ -21,5 +14,4 @@ public class Country implements Serializable {
 	private int id;
 
 	private String name;
-
 }

@@ -1,8 +1,6 @@
 package com.virtustrike.gaming.pvt.software.service;
 
-import java.math.BigDecimal;
 import java.sql.Timestamp;
-import java.text.SimpleDateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Date;
@@ -18,218 +16,156 @@ import com.virtustrike.gaming.pvt.software.converter.model.BookingDetailEntityTo
 import com.virtustrike.gaming.pvt.software.entity.BookingDetail;
 import com.virtustrike.gaming.pvt.software.entity.Center;
 import com.virtustrike.gaming.pvt.software.entity.Game;
+import com.virtustrike.gaming.pvt.software.entity.Payment.PaymentStatus;
 import com.virtustrike.gaming.pvt.software.entity.Slot;
 import com.virtustrike.gaming.pvt.software.entity.User;
 import com.virtustrike.gaming.pvt.software.entity.BookingDetail.BookingStatus;
-import com.virtustrike.gaming.pvt.software.model.request.AddBokingModelRequest;
+import com.virtustrike.gaming.pvt.software.entity.BookingSlot;
+import com.virtustrike.gaming.pvt.software.model.request.AddBookingModelRequest;
 import com.virtustrike.gaming.pvt.software.model.response.BookingdetailResponseModel;
-import com.virtustrike.gaming.pvt.software.model.response.SlotInfo;
 import com.virtustrike.gaming.pvt.software.repo.BookingDetailRepo;
+import com.virtustrike.gaming.pvt.software.repo.BookingSlotRepo;
 import com.virtustrike.gaming.pvt.software.repo.CenterRepo;
 import com.virtustrike.gaming.pvt.software.repo.GameRepo;
 import com.virtustrike.gaming.pvt.software.repo.SlotRepo;
 import com.virtustrike.gaming.pvt.software.repo.UserRepo;
+import com.virtustrike.gaming.pvt.software.repo.custom.impl.BookingDetailCustomRepoImpl;
+
 import lombok.extern.log4j.Log4j2;
 
 @Service
 @Log4j2
 public class BookingdetailSerive {
 
+	// @Autowired
+	// private BookingDetailCustomRepoImpl customRepo;
 
-//    @Autowired
-//    private BookingDetailCustomRepoImpl customRepo;
+	@Autowired
+	private BookingDetailEntityToModel bookingDetailEntityToModelConverter;
 
-    @Autowired
-    private BookingDetailEntityToModel bookingDetailEntityToModelConverter;
+	@Autowired
+	private BookingDetailRepo bookingDetailRepo;
 
+	@Autowired
+	private BookingSlotRepo bookingSlotRepo;
 
-    @Autowired
-    private BookingDetailRepo bookingDetailRepo;
+	@Autowired
+	private SlotRepo slotRepo;
 
-    @Autowired
-    private SlotRepo slotRepo;
+	@Autowired
+	private CenterRepo centerRepo;
 
-    @Autowired
-    private CenterRepo centerRepo;
+	@Autowired
+	private UserRepo userRepo;
 
-    @Autowired
-    private UserRepo userRepo;
+	@Autowired
+	private GameRepo gameRepo;
+	@Autowired
+	private BookingDetailCustomRepoImpl customRepo;
 
-    @Autowired
-    private GameRepo gameRepo;
+	// Add New Booking
+	public BookingdetailResponseModel addBooking(AddBookingModelRequest request) throws Exception {
+		if (request.getUserId() == null || request.getGameId() == null || request.getSlots() == null
+				|| request.getSlots().isEmpty() || request.getSlotDate() == null) {
+			throw new IllegalArgumentException("Required fields are missing.");
+		}
+		User user = userRepo.findById(request.getUserId()).orElseThrow(() -> new Exception("User not found"));
+		Game game = gameRepo.findById(request.getGameId()).orElseThrow(() -> new Exception("Game not found"));
+		Center center = centerRepo.findById(request.getCenterId()).orElseThrow(() -> new Exception("Center not found"));
 
- // Booking service method
-    
-    public BookingdetailResponseModel addBooking(AddBokingModelRequest request) throws Exception {
-        if (request.getUserId() == null || request.getGameId() == null ||
-            request.getSlots() == null || request.getSlots().isEmpty() || request.getSlotDate() == null) {
-            throw new IllegalArgumentException("User ID, Game ID, Slots, and Slot Date are required");
-        }
+		LocalDate slotLocalDate = request.getSlotDate();
+		Timestamp slotDateTimestamp = Timestamp.valueOf(slotLocalDate.atStartOfDay());
 
-        User user = userRepo.findById(request.getUserId())
-                .orElseThrow(() -> new Exception("User not found with ID: " + request.getUserId()));
-        Game game = gameRepo.findById(request.getGameId())
-                .orElseThrow(() -> new Exception("Game not found with ID: " + request.getGameId()));
-        Center center = centerRepo.findById(request.getCenterId())
- 
-        		.orElseThrow(() -> new Exception("Center not found with ID: " + request.getCenterId()));
+		int playerCount = request.getPlayer();
+		Integer minPlayer = game.getMinPlayers();
+		Integer maxPlayer = game.getMaxPlayers();
 
-        int players = request.getPlayer();
-        if (players <= 0 || players > game.getMaxPlayers()) {
-            throw new Exception("Players should be between 1 and " + game.getMaxPlayers());
-        }
+		if (playerCount < minPlayer || playerCount > maxPlayer) {
+			throw new Exception("Player count must be between " + minPlayer + " and " + maxPlayer);
+		}
 
-        Timestamp slotDateTimestamp = Timestamp.valueOf(request.getSlotDate().atStartOfDay());
+		// List of Booking Slot
+		List<BookingSlot> bookingSlots = new ArrayList<>();
+		double totalPrice = 0.0;
 
-        List<SlotInfo> slotInfos = new ArrayList<>();
-        BigDecimal totalPrice = BigDecimal.ZERO;
-        BookingDetail lastSavedBooking = null;
+		for (Integer slotId : request.getSlots()) {
+			Slot slot = slotRepo.findById(slotId).orElseThrow(() -> new Exception("Slot not found with ID: " + slotId));
 
-        for (Integer slotId : request.getSlots()) {
-            Slot slot = slotRepo.findById(slotId)
-                    .orElseThrow(() -> new Exception("Slot not found with ID: " + slotId));
+			boolean alreadyBooked = bookingSlotRepo.existsBySlotAndSlotDate(slot, slotDateTimestamp);
+			if (alreadyBooked) {
+				throw new Exception("Slot " + slotId + " already booked.");
+			}
 
-            Optional<BookingDetail> existingBooking = bookingDetailRepo
-                    .findBySlotAndSlotDateAndBookingStatusNot(slot, slotDateTimestamp, BookingStatus.COMPLETED);
+			double priceForSlot = game.getPricePerHour().doubleValue() * playerCount;
+			totalPrice += priceForSlot;
 
-            if (existingBooking.isPresent()) {
-                throw new Exception("Slot " + slot.getId() + " is already booked.");
-            }
+			BookingSlot bookingSlot = new BookingSlot();
+			bookingSlot.setSlot(slot);
+			bookingSlot.setSlotDate(slotDateTimestamp);
+			bookingSlots.add(bookingSlot);
+		}
+		BookingDetail booking = new BookingDetail();
+		booking.setUser(user);
+		booking.setGame(game);
+		booking.setCenter(center);
+		booking.setPlayer(playerCount);
+		booking.setTotalPrice(totalPrice);
+		booking.setBookingStatus(BookingStatus.PENDING);
+		booking.setBookingDate(new Timestamp(System.currentTimeMillis()));
+		booking.setSlots(bookingSlots);
 
-            BigDecimal thisSlotPrice = game.getPricePerHour().multiply(BigDecimal.valueOf(players));
-            totalPrice = totalPrice.add(thisSlotPrice);
+		for (BookingSlot bs : bookingSlots) {
+			bs.setBooking(booking);
+		}
+		BookingDetail savedBooking = bookingDetailRepo.save(booking);
+		
+		// Map to your response model
+		return bookingDetailEntityToModelConverter.convertBooking(savedBooking);
+	}
 
-            BookingDetail booking = new BookingDetail();
-            booking.setUser(user);
-            booking.setGame(game);
-            booking.setCenter(center);
-            booking.setSlot(slot);
-            booking.setSlotDate(slotDateTimestamp);
-            booking.setBookingDate(new Timestamp(System.currentTimeMillis()));
-            booking.setBookingStatus(BookingStatus.PENDING);
-            booking.setTotalPrice(thisSlotPrice);
-            booking.setPlayer(players);
+	// All Booking
+	public List<BookingdetailResponseModel> allBooking(Integer page, Integer size) {
+		log.info("BookingDetailService: Fetching all bookings - page: {}, size: {}", page, size);
 
-            lastSavedBooking = bookingDetailRepo.save(booking);
-            slotInfos.add(new SlotInfo(slot.getSlotTime(), slotDateTimestamp));
-        }
+		Page<BookingDetail> bookingDetailsPage = bookingDetailRepo.findAll(PageRequest.of(page, size));
 
-        BookingdetailResponseModel response = bookingDetailEntityToModelConverter.convertBooking(lastSavedBooking);
-        response.setSlots(slotInfos); // override slot list
-        response.setTotalPrice(totalPrice.doubleValue()); // total across all slots
+		return bookingDetailEntityToModelConverter.findAllBookings(bookingDetailsPage.getContent());
+	}
 
-        return response;
-    }
+	// Count All Booking Detail
+	public long countAllbookingDetail() {
+		return bookingDetailRepo.countAllBookings();
+	}
 
+	// Find By ID
+	public BookingdetailResponseModel findById(Integer bookingId) {
+		Optional<BookingDetail> optional = bookingDetailRepo.findById(bookingId);
 
-//    public List<BookingdetailResponseModel> addBooking(AddBokingModelRequest request) throws Exception {
-//        // Validate input
-//        if (request.getUserId() == null || request.getGameId() == null ||
-//            request.getSlots() == null || request.getSlots().isEmpty() || request.getSlotDate() == null) {
-//            throw new IllegalArgumentException("User ID, Game ID, Slots, and Slot Date are required");
-//        }
-//
-//        // Fetch main entities
-//        User user = userRepo.findById(request.getUserId())
-//                .orElseThrow(() -> new Exception("User not found with ID: " + request.getUserId()));
-//
-//        Game game = gameRepo.findById(request.getGameId())
-//                .orElseThrow(() -> new Exception("Game not found with ID: " + request.getGameId()));
-//
-//        Center center = centerRepo.findById(request.getCenterId())
-//                .orElseThrow(() -> new Exception("Center not found with ID: " + request.getCenterId()));
-//
-//        int players = request.getPlayer();
-//        if (players <=0 || players > game.getMaxPlayers()) {
-//            throw new Exception("Players should be between 1 and " + game.getMaxPlayers());
-//        }
-//
-//        // Convert slot date
-//        Timestamp slotDateTimestamp = Timestamp.valueOf(request.getSlotDate().atStartOfDay());
-//
-//        // Final response list
-//        List<BookingdetailResponseModel> responses = new ArrayList<>();
-//
-//        for (Integer slotId : request.getSlots()) {
-//            Slot slot = slotRepo.findById(slotId)
-//                    .orElseThrow(() -> new Exception("Slot not found with ID: " + slotId));
-//
-//            Optional<BookingDetail> existingBooking = bookingDetailRepo
-//                    .findBySlotAndSlotDateAndBookingStatusNot(slot, slotDateTimestamp, BookingStatus.COMPLETED);
-//            
-//            
-//            if (existingBooking.isPresent()) {
-//                throw new Exception("Slot " + slot.getId() + " is already booked.");
-//            }
-//
-//            BigDecimal totalPrice = game.getPricePerHour().multiply(BigDecimal.valueOf(players));
-//
-//            BookingDetail booking = new BookingDetail();
-//            booking.setUser(user);
-//            booking.setGame(game);
-//            booking.setCenter(center);
-//            booking.setSlot(slot);
-//            booking.setSlotDate(slotDateTimestamp);
-//            booking.setBookingDate(new Timestamp(System.currentTimeMillis()));
-//            booking.setBookingStatus(BookingStatus.PENDING);
-//            booking.setTotalPrice(totalPrice);
-//            booking.setPlayer(players);
-//
-//            BookingDetail saved = bookingDetailRepo.save(booking);
-//            responses.add(bookingDetailEntityToModelConverter.convertBooking(saved));
-//        }
-//
-//        return responses;
-//    }
-    
-//    public List<BookingdetailResponseModel> filterBookings(
-//            Integer centerId,
-//            LocalDate slotDate,
-//            PaymentStatus paymentStatus,
-//            Integer page,
-//            Integer size,
-//            String sortBy) throws Exception {
-//
-//        log.info("BookingDetailService: Filtering bookings with centerId={}, slotDate={}, paymentStatus={}, page={}, size={}, sortBy={}",
-//                centerId, slotDate, paymentStatus, page, size, sortBy);
-//
-//        List<BookingDetail> bookingDetails = customRepo.filterBookings(centerId, slotDate, paymentStatus, page, size, sortBy);
-//
-//        return bookingDetailEntityToModelConverter.findAllBookings(bookingDetails);
-//    }
-//
-//    
-//    public List<BookingdetailResponseModel> allBooking(Integer page, Integer size) {
-//        log.info("BookingDetailService: Fetching all bookings - page: {}, size: {}", page, size);
-//
-//        Page<BookingDetail> bookingDetailsPage = bookingDetailRepo.findAll(PageRequest.of(page, size));
-//
-//        return bookingDetailEntityToModelConverter.findAllBookings(bookingDetailsPage.getContent());
-//    }
-//
-//
-//	public long countAllbookingDetail() {
-//		
-//		return bookingDetailRepo.countAllBookings();
-//	}
-//	
-//	public long countFilteredBookings(Integer centerId, LocalDate slotDate, PaymentStatus paymentStatus) {
-//	    return customRepo.countFilteredBookings(centerId, slotDate, paymentStatus);
-//	}
-//
-//
-////	public BookingdetailResponseModel findById(Integer bookingId) {
-////		BookingDetail bookingDetail = bookingDetailRepo.;
-////		return bookingDetailEntityToModelConverter.convertBooking(bookingDetail);
-////	}
-//	
-//	public BookingdetailResponseModel findById(Integer bookingId) {
-//	    Optional<BookingDetail> optional = bookingDetailRepo.findById(bookingId);
-//
-//	    if (!optional.isPresent()) {
-//	        return null;
-//	    }
-//
-//	    return bookingDetailEntityToModelConverter.convertBooking(optional.get());
-//	}
+		if (!optional.isPresent()) {
+			return null;
+		}
+		return bookingDetailEntityToModelConverter.convertBooking(optional.get());
+	}
+
+	// Filter Bookings
+	public List<BookingdetailResponseModel> filterBookings(Integer centerId, Integer gameId,
+			BookingStatus bookingStatus, PaymentStatus paymentStatus, LocalDate slotDate, Date fromBookingDate,
+			Date toBookingDate, String keyword, Integer page, Integer size, String sortBy) {
+		log.info(
+				"BookingDetailService: Filtering bookings with criteria: centerId={}, gameId={}, bookingStatus={}, paymentStatus={}, "
+						+ "slotDate={}, fromBookingDate={}, toBookingDate={}, keyword={}, page={}, size={}, sortBy={}",
+				centerId, gameId, bookingStatus, paymentStatus, slotDate, fromBookingDate, toBookingDate, keyword, page,
+				size, sortBy);
+		List<BookingDetail> bookingDetails = customRepo.filterBookings(centerId, gameId, bookingStatus, paymentStatus,
+				slotDate, fromBookingDate, toBookingDate, keyword, page, size, sortBy);
+		return bookingDetailEntityToModelConverter.findAllBookings(bookingDetails);
+	}
+
+	// Count Filtered Bookings
+	public long countFilteredBookings(Integer centerId, Integer gameId, BookingStatus bookingStatus,
+			PaymentStatus paymentStatus, LocalDate slotDate, Date fromBookingDate, Date toBookingDate, String keyword) {
+
+		return customRepo.countFilteredBookings(centerId, gameId, bookingStatus, paymentStatus, slotDate,
+				fromBookingDate, toBookingDate, keyword);
+	}
 }

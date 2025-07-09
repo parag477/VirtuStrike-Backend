@@ -31,8 +31,10 @@ public interface UserRepo extends JpaRepository<com.virtustrike.gaming.pvt.softw
 	@Query("UPDATE User e SET e.password = :password WHERE e.mobileNumber = :userName OR e.email = :userName")
 	int forgotPassword(@Param("userName") String userName, @Param("password") String password);
 
-    // @Query("SELECT e FROM User e WHERE (e.mobileNumber = :userName OR e.email = :userName) AND e.password = :password")
-    // User findByLogin(@Param("userName") String userName, @Param("password") String password);
+	// @Query("SELECT e FROM User e WHERE (e.mobileNumber = :userName OR e.email =
+	// :userName) AND e.password = :password")
+	// User findByLogin(@Param("userName") String userName, @Param("password")
+	// String password);
 
 	@Query("SELECT u FROM User u WHERE u.mobileNumber = :mobile AND u.password = :password AND u.isDeleted = 0")
 	User findByLogin(@Param("mobile") String mobile, @Param("password") String password);

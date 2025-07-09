@@ -6,10 +6,6 @@ import java.time.LocalDate;
 import jakarta.persistence.*;
 import lombok.Data;
 
-/**
- * The persistent class for the contact_us database table.
- * 
- */
 @Entity
 @Data
 @Table(name = "contact_us")
@@ -21,7 +17,6 @@ public class ContactUs implements Serializable {
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	@Column(name = "id")
 	private int id;
-
 
 	@Lob
 	private String description;
@@ -36,26 +31,23 @@ public class ContactUs implements Serializable {
 
 	@Column(name = "subject")
 	private String subject;
-	 @Enumerated(EnumType.STRING)
-	    @Column(nullable = true, columnDefinition = "enum('PENDING','RESOLVED','CLOSED') default 'PENDING'")
-	    private Status status = Status.PENDING;
+	@Enumerated(EnumType.STRING)
+	@Column(nullable = true, columnDefinition = "enum('PENDING','RESOLVED','CLOSED') default 'PENDING'")
+	private Status status = Status.PENDING;
 
+	@Column(name = "submitted_on")
+	private LocalDate submittedOn;
 
-
-	    @Column(name = "submitted_on")
-	    private LocalDate submittedOn;
-
-	    @PrePersist
-	    public void prePersist() {
-	        if (submittedOn == null) {
-	            submittedOn = LocalDate.now();
-	        }
-	    }
-	    private String remark;
-
-	    public enum Status {
-	        PENDING,
-	        RESOLVED,
-	        CLOSED
-	    }
+	@PrePersist
+	public void prePersist() {
+		if (submittedOn == null) {
+			submittedOn = LocalDate.now();
+		}
 	}
+
+	private String remark;
+
+	public enum Status {
+		PENDING, RESOLVED, CLOSED
+	}
+}

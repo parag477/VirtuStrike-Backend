@@ -1,18 +1,14 @@
 package com.virtustrike.gaming.pvt.software.controller;
 
-import com.razorpay.Order;
 import com.virtustrike.gaming.pvt.software.service.PaymentService;
-import com.razorpay.RazorpayException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.HashMap;
 import java.util.Map;
 
 @RestController
 @RequestMapping("/api/payment")
-//@CrossOrigin(origins = "*")
 public class PaymentController {
 
 	private final PaymentService paymentService;
@@ -24,22 +20,21 @@ public class PaymentController {
 		this.paymentService = paymentService;
 	}
 
-	// Create Razorpay Order
+	// Create Razor-pay Order
 	@PostMapping("/create")
 	public ResponseEntity<?> createOrder(@RequestParam int bookingDetailId) {
 		try {
 			Map<String, Object> order = paymentService.createRazorpayOrder(bookingDetailId);
 			return ResponseEntity.ok(order);
 		} catch (Exception e) {
-			e.printStackTrace(); // ✅ See full error in console
+			e.printStackTrace();
 			return ResponseEntity.status(500).body(Map.of("error", e.getMessage()));
 		}
 	}
-	
+
+	// Payment Success End-point
 	@PostMapping("/success")
-	 public ResponseEntity<?> paymentSuccess(@RequestBody Map<String, Object> payload) {
-		return paymentService.processSuccessfulPayment(payload)  ;
+	public ResponseEntity<?> paymentSuccess(@RequestBody Map<String, Object> payload) {
+		return paymentService.processSuccessfulPayment(payload);
 	}
-
-
 }

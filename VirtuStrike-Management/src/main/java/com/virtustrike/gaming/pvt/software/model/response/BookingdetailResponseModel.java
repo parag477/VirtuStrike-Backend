@@ -1,28 +1,27 @@
 package com.virtustrike.gaming.pvt.software.model.response;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.Date;
 import java.util.List;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
+import com.virtustrike.gaming.pvt.software.entity.BookingDetail.BookingStatus;
+import com.virtustrike.gaming.pvt.software.entity.Payment.PaymentStatus;
+
 import lombok.Data;
 
 @Data
 public class BookingdetailResponseModel {
-	private int id;
+    private int id;
     private String fullName;
     private String gameName;
-    private String slotTime;
-    private LocalDate slotDate;
-    @JsonFormat(shape = JsonFormat.Shape.STRING, pattern = "dd-MM-yyyy HH:mm:ss")
+    private List<String> slotTime;
+    private Date slotDate;
     private Date bookingDate;
     private int player;
-    private BigDecimal pricePerHour;
+    private Double pricePerHour;
     private double totalPrice;
     private String centerName;
- 
-
-
-    private List<SlotInfo> slots;
+    private BookingStatus bookingStatus;
+    private PaymentStatus paymentStatus;
+    private String paymentMethod;
+    private String transactionId;
 }

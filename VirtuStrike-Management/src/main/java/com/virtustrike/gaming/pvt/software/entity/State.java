@@ -4,12 +4,6 @@ import java.io.Serializable;
 import jakarta.persistence.*;
 import lombok.Data;
 
-import java.util.List;
-
-/**
- * The persistent class for the state database table.
- * 
- */
 @Entity
 @Data
 @NamedQuery(name = "State.findAll", query = "SELECT s FROM State s")

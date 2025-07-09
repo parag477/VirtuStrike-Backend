@@ -28,92 +28,96 @@ public class GameCustomRepoImpl implements GameCustomRepo {
 	@PersistenceContext
 	private EntityManager entityManager;
 
+	// Filter Games
 	@Override
 	public List<Game> filterGames(Integer centerId, String keyword, GameStatus status, Integer page, Integer size,
-	                              Integer startDate, Integer endDate, String sortBy, String sortDir) {
-	    CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-	    CriteriaQuery<Game> cq = cb.createQuery(Game.class);
-	    Root<Game> root = cq.from(Game.class);
+			Integer startDate, Integer endDate, String sortBy, String sortDir) {
+		CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+		CriteriaQuery<Game> cq = cb.createQuery(Game.class);
+		Root<Game> root = cq.from(Game.class);
 
-	    List<Predicate> predicates = new ArrayList<>();
+		List<Predicate> predicates = new ArrayList<>();
 
-	    if (centerId != null) {
-	        predicates.add(cb.equal(root.get("center").get("id"), centerId));
-	    }
+		if (centerId != null) {
+			predicates.add(cb.equal(root.get("center").get("id"), centerId));
+		}
 
-	    if (keyword != null && !keyword.trim().isEmpty()) {
-	        Predicate nameLike = cb.like(cb.lower(root.get("name")), "%" + keyword.toLowerCase() + "%");
-	        Predicate descLike = cb.like(cb.lower(root.get("description")), "%" + keyword.toLowerCase() + "%");
-	        predicates.add(cb.or(nameLike, descLike));
-	    }
+		if (keyword != null && !keyword.trim().isEmpty()) {
+			Predicate nameLike = cb.like(cb.lower(root.get("name")), "%" + keyword.toLowerCase() + "%");
+			Predicate descLike = cb.like(cb.lower(root.get("description")), "%" + keyword.toLowerCase() + "%");
+			predicates.add(cb.or(nameLike, descLike));
+		}
 
-	    if (status != null) {
-	        predicates.add(cb.equal(root.get("status"), status));
-	    }
+		if (status != null) {
+			predicates.add(cb.equal(root.get("status"), status));
+		}
 
-	    if (startDate != null) {
-	        predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"), java.sql.Date.valueOf(LocalDate.ofEpochDay(startDate))));
-	    }
+		if (startDate != null) {
+			predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"),
+					java.sql.Date.valueOf(LocalDate.ofEpochDay(startDate))));
+		}
 
-	    if (endDate != null) {
-	        predicates.add(cb.lessThanOrEqualTo(root.get("createdAt"), java.sql.Date.valueOf(LocalDate.ofEpochDay(endDate))));
-	    }
+		if (endDate != null) {
+			predicates.add(
+					cb.lessThanOrEqualTo(root.get("createdAt"), java.sql.Date.valueOf(LocalDate.ofEpochDay(endDate))));
+		}
 
-	    cq.where(predicates.toArray(new Predicate[0])) ;
+		cq.where(predicates.toArray(new Predicate[0]));
 
-	    // Sorting
-	    try {
-	        if ("desc".equalsIgnoreCase(sortDir)) {
-	            cq.orderBy(cb.desc(root.get(sortBy)));
-	        } else {
-	            cq.orderBy(cb.asc(root.get(sortBy)));
-	        }
-	    } catch (IllegalArgumentException ex) {
-	        log.warn("Invalid sortBy field: {}", sortBy);
-	    }
+		// Sorting
+		try {
+			if ("desc".equalsIgnoreCase(sortDir)) {
+				cq.orderBy(cb.desc(root.get(sortBy)));
+			} else {
+				cq.orderBy(cb.asc(root.get(sortBy)));
+			}
+		} catch (IllegalArgumentException ex) {
+			log.warn("Invalid sortBy field: {}", sortBy);
+		}
 
-	    TypedQuery<Game> query = entityManager.createQuery(cq);
-	    query.setFirstResult(Math.max(0, page) * size);
-	    query.setMaxResults(size);
+		TypedQuery<Game> query = entityManager.createQuery(cq);
+		query.setFirstResult(Math.max(0, page) * size);
+		query.setMaxResults(size);
 
-	    return query.getResultList();
+		return query.getResultList();
 	}
 
+	// Count Filtered Games
 	@Override
-	public long countFilteredGames(Integer centerId, String keyword, GameStatus status, Integer startDate, Integer endDate) {
-	    CriteriaBuilder cb = entityManager.getCriteriaBuilder();
-	    CriteriaQuery<Long> cq = cb.createQuery(Long.class);
-	    Root<Game> root = cq.from(Game.class);
+	public long countFilteredGames(Integer centerId, String keyword, GameStatus status, Integer startDate,
+			Integer endDate) {
+		CriteriaBuilder cb = entityManager.getCriteriaBuilder();
+		CriteriaQuery<Long> cq = cb.createQuery(Long.class);
+		Root<Game> root = cq.from(Game.class);
 
-	    List<Predicate> predicates = new ArrayList<>();
+		List<Predicate> predicates = new ArrayList<>();
 
-	    if (centerId != null) {
-	        predicates.add(cb.equal(root.get("center").get("id"), centerId));
-	    }
+		if (centerId != null) {
+			predicates.add(cb.equal(root.get("center").get("id"), centerId));
+		}
 
-	    if (keyword != null && !keyword.trim().isEmpty()) {
-	        Predicate nameLike = cb.like(cb.lower(root.get("name")), "%" + keyword.toLowerCase() + "%");
-	        Predicate descLike = cb.like(cb.lower(root.get("description")), "%" + keyword.toLowerCase() + "%");
-	        predicates.add(cb.or(nameLike, descLike));
-	    }
+		if (keyword != null && !keyword.trim().isEmpty()) {
+			Predicate nameLike = cb.like(cb.lower(root.get("name")), "%" + keyword.toLowerCase() + "%");
+			Predicate descLike = cb.like(cb.lower(root.get("description")), "%" + keyword.toLowerCase() + "%");
+			predicates.add(cb.or(nameLike, descLike));
+		}
 
-	    if (status != null) {
-	        predicates.add(cb.equal(root.get("status"), status));
-	    }
+		if (status != null) {
+			predicates.add(cb.equal(root.get("status"), status));
+		}
 
-	    if (startDate != null) {
-	        predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"), java.sql.Date.valueOf(LocalDate.ofEpochDay(startDate))));
-	    }
+		if (startDate != null) {
+			predicates.add(cb.greaterThanOrEqualTo(root.get("createdAt"),
+					java.sql.Date.valueOf(LocalDate.ofEpochDay(startDate))));
+		}
 
-	    if (endDate != null) {
-	        predicates.add(cb.lessThanOrEqualTo(root.get("createdAt"), java.sql.Date.valueOf(LocalDate.ofEpochDay(endDate))));
-	    }
+		if (endDate != null) {
+			predicates.add(
+					cb.lessThanOrEqualTo(root.get("createdAt"), java.sql.Date.valueOf(LocalDate.ofEpochDay(endDate))));
+		}
 
-	    cq.select(cb.count(root)).where(predicates.toArray(new Predicate[0]));
+		cq.select(cb.count(root)).where(predicates.toArray(new Predicate[0]));
 
-	    return entityManager.createQuery(cq).getSingleResult();
+		return entityManager.createQuery(cq).getSingleResult();
 	}
-
-	  
-	
 }

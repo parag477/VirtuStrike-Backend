@@ -20,7 +20,7 @@ public class AdminService {
 	@Autowired
 	private AdminModelToEntityConverter adminModelToEntityConverter;
 
-	// ADMIN LOGIN
+	// Admin Login
 	public AdminLoginResponseModel login(AdminLoginRequestModel adminLoginRequestModel) throws Exception {
 		Admin admin = adminRepo.findbyemail(adminLoginRequestModel.getMobileNumber());
 		if (admin == null) {
@@ -33,7 +33,7 @@ public class AdminService {
 		return AdminEntityToModelConverter.LoginResponse(admin);
 	}
 
-	// UPDATE
+	// Admin Update
 	public AdminUpdateResponseModel update(AdminUpdateRequestModel adminUpdateRequestModel) {
 		Admin existingAdmin = adminRepo.findById(adminUpdateRequestModel.getId())
 				.orElseThrow(() -> new RuntimeException("Admin not found"));

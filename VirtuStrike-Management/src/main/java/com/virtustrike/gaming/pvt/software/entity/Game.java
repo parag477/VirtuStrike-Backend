@@ -7,7 +7,8 @@ import java.io.Serializable;
 import java.math.BigDecimal;
 
 import java.util.Date;
-import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
 
 @Entity
 @Data
@@ -27,8 +28,13 @@ public class Game implements Serializable {
 	@Column(name = "price_per_hour", nullable = false)
 	private BigDecimal pricePerHour;
 
+	@Column(columnDefinition = "TEXT")
+	private String story;
+
 	@Column(name = "max_players", nullable = false)
 	private int maxPlayers;
+	@Column(name = "min_players", nullable = false)
+	private int minPlayers;
 
 	@ManyToOne
 	@JoinColumn(name = "center_id")
@@ -37,15 +43,19 @@ public class Game implements Serializable {
 	@Enumerated(EnumType.STRING)
 	private GameStatus status = GameStatus.ACTIVE;
 
+	@JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
 	@Column(name = "created_at", updatable = false)
 	@Temporal(TemporalType.TIMESTAMP)
-	private Date createdAt = new Date(); // this auto-sets the creation timestamp
+	private Date createdAt = new Date();
 
 	@Column(name = "image_url", columnDefinition = "TEXT")
-	private String imageUrl; // Store as a comma-separated string or JSON array
+	private String imageUrl;
+	
+	@Column(name = "video_url", columnDefinition = "TEXT")
+	private String videoUrl;
 
-//    @Column(name = "image_urls", columnDefinition = "TEXT")
-//    private List<String> imageUrl; // Store comma-separated paths
+	// @Column(name = "image_urls", columnDefinition = "TEXT")
+	// private List<String> imageUrl; // Store comma-separated paths
 
 	public enum GameStatus {
 		ACTIVE, INACTIVE

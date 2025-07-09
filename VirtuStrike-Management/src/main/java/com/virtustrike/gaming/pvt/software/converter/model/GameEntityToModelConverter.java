@@ -5,7 +5,6 @@ import java.util.List;
 
 import org.springframework.stereotype.Component;
 
-
 import com.virtustrike.gaming.pvt.software.entity.Game;
 import com.virtustrike.gaming.pvt.software.model.response.GameResponseModel;
 
@@ -15,7 +14,7 @@ import lombok.extern.slf4j.Slf4j;
 @Slf4j
 public class GameEntityToModelConverter {
 
-	// FIND ALL GAMES
+	// Find All Games
 	public List<GameResponseModel> findAllGames(List<Game> allGames) {
 
 		List<GameResponseModel> gameResponseList = new ArrayList<>();
@@ -38,7 +37,10 @@ public class GameEntityToModelConverter {
 			response.setDescription(game.getDescription());
 			response.setPricePerHour(game.getPricePerHour());
 			response.setMaxPlayers(game.getMaxPlayers());
+			response.setMinPlayers(game.getMinPlayers());
+
 			response.setStatus(game.getStatus());
+			response.setStory(game.getStory());
 			response.setImageUrl(game.getImageUrl());
 			response.setCreatedAt(game.getCreatedAt());
 
@@ -47,7 +49,7 @@ public class GameEntityToModelConverter {
 		return gameResponseList;
 	}
 
-	// FIND GAME
+	// Find Game
 	public GameResponseModel findgame(Game gameToAdd) {
 
 		log.debug("Fetched Game ID: " + gameToAdd.getId());
@@ -57,17 +59,20 @@ public class GameEntityToModelConverter {
 		response.setId(gameToAdd.getId());
 		response.setName(gameToAdd.getName());
 		response.setDescription(gameToAdd.getDescription());
+		response.setStory(gameToAdd.getStory());
 		response.setPricePerHour(gameToAdd.getPricePerHour());
 		response.setMaxPlayers(gameToAdd.getMaxPlayers());
+		response.setMinPlayers(gameToAdd.getMinPlayers());
 		if (gameToAdd.getCenter() != null) {
 			response.setCenterId(gameToAdd.getCenter().getId());
-			response.setCenterName(gameToAdd.getCenter().getCenterName()); 
+			response.setCenterName(gameToAdd.getCenter().getCenterName());
 		}
 		response.setStatus(gameToAdd.getStatus());
 		response.setImageUrl(gameToAdd.getImageUrl());
 		response.setCreatedAt(gameToAdd.getCreatedAt());
 
 		// If center is a full object
+
 		return response;
 	}
 }

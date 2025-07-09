@@ -39,45 +39,67 @@ public class GameController {
 	@Autowired
 	private ObjectMapper objectMapper;
 
-	// ADD GAME WITH IMAGES
+	// Add Game With Images And Video
 	@Operation(summary = "Add a game with photos", description = "Adds a new game with uploaded images")
 	@PostMapping("/addgameWithPhotos")
 	public RestResponse addGameWithPhotos(@RequestParam("GameAddRequestModelJson") String addGameRequestModelJson,
-			@RequestParam("gameImageFiles") List<MultipartFile> gameImageFiles) {
+			@RequestParam("gameImageFiles") List<MultipartFile> gameImageFiles,
+			@RequestParam(value = "gameVideoFile", required = false) MultipartFile gameVideoFile) {
 
 		List<String> imagePaths = new ArrayList<>();
+		String savedVideoPath = null;
+
 		try {
 			GameAddRequestModel requestModel = objectMapper.readValue(addGameRequestModelJson,
 					GameAddRequestModel.class);
 
+			// Handle image uploads
 			if (gameImageFiles != null && !gameImageFiles.isEmpty()) {
 				for (MultipartFile imageFile : gameImageFiles) {
 					if (imageFile.getSize() > fileService.getFileMaxSize()) {
 						return RestResponse.build()
-								.withError("File size exceeds limit: " + fileService.getFileMaxSize() + " bytes");
+								.withError("Image file size exceeds limit: " + fileService.getFileMaxSize() + " bytes");
 					}
 
 					String fullPath = fileService.saveFile(imageFile.getBytes(), "GameImages",
-					        FilenameUtils.getExtension(imageFile.getOriginalFilename()));
+							FilenameUtils.getExtension(imageFile.getOriginalFilename()));
 					String fileName = FilenameUtils.getName(fullPath);
-					String publicUrl = "http://localhost:8086/images/GameImages/" + fileName;
+					String publicUrl = "/media/images/" + fileName;
 					imagePaths.add(publicUrl);
 				}
 				requestModel.setImageUrl(imagePaths);
+			}
+
+			// Handle video upload
+			if (gameVideoFile != null && !gameVideoFile.isEmpty()) {
+				if (gameVideoFile.getSize() > fileService.getFileMaxSize()) {
+					return RestResponse.build()
+							.withError("Video file size exceeds limit: " + fileService.getFileMaxSize() + " bytes");
+				}
+
+				String videoFullPath = fileService.saveFile(gameVideoFile.getBytes(), "GameVideos",
+						FilenameUtils.getExtension(gameVideoFile.getOriginalFilename()));
+				String videoFileName = FilenameUtils.getName(videoFullPath);
+				savedVideoPath = "/media/videos/" + videoFileName;
+				requestModel.setVideoUrl(savedVideoPath);
 			}
 
 			GameResponseModel response = gameService.addGame(requestModel);
 			return RestResponse.build().withSuccess("Game added successfully", response);
 
 		} catch (Exception e) {
-			// Cleanup on error
+		
+			// Cleanup uploaded files if error occurs
 			imagePaths.forEach(path -> FileUtils.deleteQuietly(new File("storage" + path)));
+			if (savedVideoPath != null) {
+				FileUtils.deleteQuietly(new File("storage" + savedVideoPath));
+			}
 			LOGGER.error("Failed to save game: {}", e.getMessage(), e);
 			return RestResponse.build().withError(e.getMessage());
 		}
 	}
 
-	// GAME UPDATES
+	// Game Updates
 	@Operation(summary = "Update game", description = "Updates game details using provided data")
 	@PutMapping(value = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse updateGame(@RequestBody GameUpdateRequestModel requestModel) {
@@ -91,16 +113,16 @@ public class GameController {
 		}
 	}
 
-	// FIND ALL GAMES
+	// Find All Games
 	@Operation(summary = "Fetch all games", description = "Fetches paginated list of all games")
 	@GetMapping(value = "/FindAllGames", produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse getAllGames(@RequestParam(defaultValue = "0") Integer page,
-			@RequestParam(defaultValue = "5") Integer size) {
+			@RequestParam(defaultValue = "5") Integer size, @RequestParam(required = false) GameStatus status) {
 
 		LOGGER.info("Fetching all games - page: {}, size: {}", page, size);
 		try {
 			List<GameResponseModel> allGames = gameService.findAllGames(page, size);
-			long totalCount = gameService.countAllGames();
+			long totalCount = gameService.countAllGames(); // Service method to get total game count
 
 			if (allGames.isEmpty()) {
 				return RestResponse.build().withError("No games found.").withPageNumber(page).withPageSize(size)
@@ -116,7 +138,7 @@ public class GameController {
 		}
 	}
 
-	// STATUS {ID}
+	// Status {ID}
 	@Operation(summary = "Update game status", description = "Updates the status of a game by ID")
 	@PutMapping(value = "/status/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse updateGameStatus(@PathVariable Integer id, @RequestParam GameStatus status) {
@@ -131,7 +153,7 @@ public class GameController {
 		}
 	}
 
-	// FILTER ALL GAME
+	// Filter All Games
 	@Operation(summary = "Filter games", description = "Fetches games matching filter criteria")
 	@GetMapping(value = "/FindAllFilter", produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse getFilter(@RequestParam(required = false) Integer centerId,

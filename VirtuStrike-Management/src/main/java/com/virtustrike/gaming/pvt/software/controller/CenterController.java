@@ -23,11 +23,12 @@ public class CenterController {
 	@Autowired
 	private CenterService centerService;
 
+	// Get All Centers
 	@GetMapping("/all")
 	public ResponseEntity<Map<String, Object>> getAllCenters() {
 		List<Center> centers = centerService.getAllCenters();
 
-		// Return only ID and Name for dropdown (optional enhancement)
+		// Return only ID and Name for drop-down (optional enhancement)
 		List<Map<String, Object>> simpleList = new ArrayList<>();
 		for (Center c : centers) {
 			Map<String, Object> item = new HashMap<>();

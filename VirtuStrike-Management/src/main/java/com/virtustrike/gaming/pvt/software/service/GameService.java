@@ -15,9 +15,8 @@ import com.virtustrike.gaming.pvt.software.entity.Game.GameStatus;
 import com.virtustrike.gaming.pvt.software.model.request.GameAddRequestModel;
 import com.virtustrike.gaming.pvt.software.model.request.GameUpdateRequestModel;
 import com.virtustrike.gaming.pvt.software.model.response.GameResponseModel;
-import com.virtustrike.gaming.pvt.software.repo.CenterRepo;
 import com.virtustrike.gaming.pvt.software.repo.GameRepo;
-import com.virtustrike.gaming.pvt.software.repo.custom.impl.GameCustomRepoImpl;
+import com.virtustrike.gaming.pvt.software.repo.custom.GameCustomRepo;
 
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
@@ -31,39 +30,36 @@ public class GameService {
 	private GameRepo gameRepo;
 
 	@Autowired
-	private CenterRepo centerRepo;
-
-	@Autowired
 	private GameEntityToModelConverter gameEntityToModelConverter;
 
 	@Autowired
 	private GameModelToEntityConverter gameModelToEntityConverter;
 
 	@Autowired
-	private GameCustomRepoImpl gameCustomRepo;
+	private GameCustomRepo gameCustomRepo;
 
+	// Add Game
 	public GameResponseModel addGame(GameAddRequestModel gameAddRequestModel) {
 		Game gameToAdd = gameModelToEntityConverter.addGame(gameAddRequestModel);
 		GameResponseModel response = gameEntityToModelConverter.findgame(gameToAdd);
-		response.setImageUrl(extractPublicImageUrl(gameToAdd.getImageUrl()));
 		return response;
 	}
 
+	// Update Game
 	public GameResponseModel updateGame(GameUpdateRequestModel gameUpdaterequestModel) throws Exception {
 		Game updateGame = gameModelToEntityConverter.updateGame(gameUpdaterequestModel);
 		GameResponseModel response = gameEntityToModelConverter.findgame(updateGame);
-		response.setImageUrl(extractPublicImageUrl(updateGame.getImageUrl()));
 		return response;
 	}
 
+	// Find All Games
 	public List<GameResponseModel> findAllGames(Integer page, Integer size) {
 		Page<Game> gamePage = gameRepo.findAll(PageRequest.of(page, size));
 		List<GameResponseModel> gameResponseList = new ArrayList<>();
 
 		for (Game game : gamePage.getContent()) {
-			if ("INACTIVE".equalsIgnoreCase(game.getStatus().toString())) {
+			if ("INACTIVE".equalsIgnoreCase(game.getStatus().toString()))
 				continue;
-			}
 
 			GameResponseModel response = new GameResponseModel();
 			response.setId(game.getId());
@@ -72,63 +68,68 @@ public class GameService {
 				response.setCenterId(game.getCenter().getId());
 				response.setCenterName(game.getCenter().getCenterName());
 			}
-
 			response.setName(game.getName());
 			response.setDescription(game.getDescription());
 			response.setPricePerHour(game.getPricePerHour());
 			response.setMaxPlayers(game.getMaxPlayers());
 			response.setStatus(game.getStatus());
+			response.setStory(game.getStory());
+			response.setImageUrl(game.getImageUrl());
+			response.setVideoUrl(game.getVideoUrl());
 			response.setCreatedAt(game.getCreatedAt());
-			response.setImageUrl(extractPublicImageUrl(game.getImageUrl()));
-
 			gameResponseList.add(response);
 		}
-
 		return gameResponseList;
 	}
 
+	// Update Game Status
 	public GameResponseModel updateGameStatus(Integer id, GameStatus status) {
 		Game game = gameRepo.findById(id).orElseThrow(() -> new RuntimeException("Game not found with ID: " + id));
 
 		game.setStatus(status);
 		Game updated = gameRepo.save(game);
-		GameResponseModel response = gameEntityToModelConverter.findgame(updated);
-		response.setImageUrl(extractPublicImageUrl(updated.getImageUrl()));
-
-		return response;
+		return gameEntityToModelConverter.findgame(updated);
 	}
 
+	// Filter Game
 	public List<GameResponseModel> filterGames(Integer centerId, String keyword, GameStatus status, Integer page,
 			Integer size, String sortBy, Integer startdate, Integer enddate, String sortDir) {
 
 		List<Game> filteredGames = gameCustomRepo.filterGames(centerId, keyword, status, page, size, startdate, enddate,
 				sortBy, sortDir);
-
-		List<GameResponseModel> responseList = new ArrayList<>();
-
-		for (Game game : filteredGames) {
-			GameResponseModel response = gameEntityToModelConverter.findgame(game);
-			response.setImageUrl(extractPublicImageUrl(game.getImageUrl()));
-			responseList.add(response);
-		}
-
-		return responseList;
+		return gameEntityToModelConverter.findAllGames(filteredGames);
 	}
 
+	// Count All Games
 	public long countAllGames() {
 		return gameRepo.countAllGames();
 	}
 
+	// Count Filtered Games
 	public long countFilteredGames(Integer centerId, String keyword, GameStatus status, Integer startDate,
 			Integer endDate) {
 		return gameCustomRepo.countFilteredGames(centerId, keyword, status, startDate, endDate);
 	}
 
-	// Utility Method to format clean image URL
-	private String extractPublicImageUrl(String rawPath) {
-		if (rawPath == null || rawPath.isEmpty())
-			return null;
-		String filename = rawPath.substring(rawPath.lastIndexOf("/") + 1);
-		return "/GameImages/" + filename;
+	// Get Game By ID
+	public GameResponseModel getGameById(Integer id) {
+		Game game = gameRepo.findById(id)
+				.orElseThrow(() -> new IllegalArgumentException("Game not found with ID: " + id));
+
+		GameResponseModel response = new GameResponseModel();
+		response.setId(game.getId());
+		response.setName(game.getName());
+		response.setDescription(game.getDescription());
+
+		if (game.getCenter() != null) {
+			response.setCenterId(game.getCenter().getId());
+			response.setCenterName(game.getCenter().getCenterName());
+		}
+		response.setStatus(game.getStatus());
+		response.setStory(game.getStory());
+		response.setImageUrl(game.getImageUrl());
+		response.setVideoUrl(game.getVideoUrl());
+		response.setCreatedAt(game.getCreatedAt());
+		return response;
 	}
 }

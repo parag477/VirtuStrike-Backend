@@ -4,10 +4,6 @@ import java.io.Serializable;
 import jakarta.persistence.*;
 import java.util.List;
 
-/**
- * The persistent class for the city database table.
- * 
- */
 @Entity
 @NamedQuery(name = "City.findAll", query = "SELECT c FROM City c")
 public class City implements Serializable {
@@ -17,10 +13,6 @@ public class City implements Serializable {
 	private int id;
 
 	private String name;
-
-	// bi-directional many-to-one association to Addres
-	@OneToMany(mappedBy = "city")
-	private List<Addres> addreses;
 
 	// bi-directional many-to-one association to Center
 	@OneToMany(mappedBy = "city")
@@ -47,28 +39,6 @@ public class City implements Serializable {
 
 	public void setName(String name) {
 		this.name = name;
-	}
-
-	public List<Addres> getAddreses() {
-		return this.addreses;
-	}
-
-	public void setAddreses(List<Addres> addreses) {
-		this.addreses = addreses;
-	}
-
-	public Addres addAddres(Addres addres) {
-		getAddreses().add(addres);
-		addres.setCity(this);
-
-		return addres;
-	}
-
-	public Addres removeAddres(Addres addres) {
-		getAddreses().remove(addres);
-		addres.setCity(null);
-
-		return addres;
 	}
 
 	public List<Center> getCenters() {

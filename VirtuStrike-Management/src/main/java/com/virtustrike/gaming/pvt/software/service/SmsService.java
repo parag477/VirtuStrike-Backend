@@ -18,7 +18,7 @@ public class SmsService {
 	@Value("${twilio.verify.service.sid}")
 	private String verifyServiceSid;
 
-	// SEND OTP USING TWILIO VERIFY
+	// Sends OTP to the given phone number using Twilio Verify API
 	public void sendOtp(String phoneNumber) {
 		Twilio.init(accountSid, authToken);
 
@@ -29,7 +29,7 @@ public class SmsService {
 		System.out.println("OTP sent. Status: " + verification.getStatus());
 	}
 
-	// VERIFY OTP USING TWILIO VERIFY
+	// Verifies the OTP entered by the user
 	public boolean verifyOtp(String phoneNumber, String otp) {
 		Twilio.init(accountSid, authToken);
 

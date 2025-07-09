@@ -29,56 +29,55 @@ public class UserService {
 	private UserRepo userRepo;
 
 	@Autowired
-	private SmsService smsService;
-
-	@Autowired
 	private UserRoleRepo userRoleRepo;
 
 	@Autowired
 	private RoleRepo roleRepo;
 
+	// User registration with role assignment (default: User role)
 	@Transactional
 	public void signup(UserSignupModelRequest request) throws Exception {
-		// ✅ Create and Save User
-	    User user = new User();
-	    user.setFullName(request.getFullName());
-	    user.setEmail(request.getEmail());
-	    user.setPassword(request.getPassword()); // You should hash this in production
-	    user.setMobileNumber(request.getMobileNumber());
-	    user.setGender(request.getGender());
-	    user.setDateOfBirth(request.getDateOfBirth());
-	    user.setIsDeleted((byte) 0);
+		// Create new user
+		User user = new User();
+		user.setFullName(request.getFullName());
+		user.setEmail(request.getEmail());
+		user.setPassword(request.getPassword());
+		user.setMobileNumber(request.getMobileNumber());
+		user.setGender(request.getGender());
+		user.setDateOfBirth(request.getDateOfBirth());
+		user.setIsDeleted((byte) 0);
 
-	    // Save the user first to get the generated ID
-	    User savedUser = userRepo.save(user); // ✅ Now user has ID
+		// Save user to get generated ID
+		User savedUser = userRepo.save(user);
 
-	    // ✅ Get Role
-	    int roleId = (request.getRoleId() != null) ? request.getRoleId() : 1; // Default to User role
-	    Role role = roleRepo.findById(roleId)
-	        .orElseThrow(() -> new RuntimeException("Role not found with ID: " + roleId));
+		// Fetch role (default to roleId = 1 if null)
+		int roleId = (request.getRoleId() != null) ? request.getRoleId() : 1;
+		Role role = roleRepo.findById(roleId)
+				.orElseThrow(() -> new RuntimeException("Role not found with ID: " + roleId));
 
-	    // ✅ Create and Save UserRole
-	    UserRole userRole = new UserRole();
-	    userRole.setUser(savedUser); // ✅ Saved user with ID
-	    userRole.setRole(role);
-	    userRole.setIsDeleted((byte) 0);
+		// Assign role to user
+		UserRole userRole = new UserRole();
+		userRole.setUser(savedUser);
+		userRole.setRole(role);
+		userRole.setIsDeleted((byte) 0);
 
-	    userRoleRepo.save(userRole);
+		// Save UserRole mapping
+		userRoleRepo.save(userRole);
 	}
 
+	// Fetch paginated list of users with response mapping
 	public List<UserModelResponse> findAllUser(Integer page, Integer size) throws Exception {
 
-		org.springframework.data.domain.Page<User> userPage = userRepo.findAll(PageRequest.of(page, size)); // Get
-																											// Page<User>
-		List<User> userList = userPage.getContent(); // Extract List<User>
+		// Fetch users with pagination
+		org.springframework.data.domain.Page<User> userPage = userRepo.findAll(PageRequest.of(page, size));
+		List<User> userList = userPage.getContent();
 
+		// Prepare list of response DTOs
 		List<UserModelResponse> userResponseModel = new ArrayList<>();
-
 		for (User user : userList) {
-			com.virtustrike.gaming.pvt.software.model.response.UserModelResponse responseModel = new UserModelResponse();
+			UserModelResponse responseModel = new UserModelResponse();
 			responseModel.setId(user.getId());
 			responseModel.setFullName(user.getFullName());
-
 			responseModel.setEmail(user.getEmail());
 			responseModel.setMobileNumber(user.getMobileNumber());
 			responseModel.setDateOfBirth(user.getDateOfBirth());
@@ -89,27 +88,28 @@ public class UserService {
 		return userResponseModel;
 	}
 
+	// Soft delete (or restore) user by ID
 	public void softDeleteById(Integer id, boolean isActive) throws Exception {
-
 		Optional<User> userOptional = userRepo.findById(id);
-
 		if (!userOptional.isPresent()) {
-			throw new Exception("User does not exist");
+			throw new Exception("User does not exist with ID: " + id);
 		}
+
 		User user = userOptional.get();
 		user.setIsDeleted((byte) (isActive ? 0 : 1));
 		userRepo.save(user);
 	}
 
+	// User login using mobile number and password
 	public UserModelResponse login(UserLoginModelRequest userRequestModel) throws Exception {
 		String userName = userRequestModel.getMobileNumber();
 		String password = userRequestModel.getPassword();
 
 		try {
 			User user = userRepo.findByLogin(userName, password);
-			if (user.getIsDeleted() != 1) {
-				// process the user
+			if (user != null && user.getIsDeleted() != 1) {
 
+				// Create login response
 				UserModelResponse responseModel = new UserModelResponse();
 				responseModel.setFullName(user.getFullName());
 				responseModel.setEmail(user.getEmail());
@@ -118,33 +118,13 @@ public class UserService {
 				return responseModel;
 			}
 		} catch (Exception e) {
-			log.error("Exception during login DB fetch: {}", e.getMessage(), e);
+			log.error("Login failed for mobile: {}, reason: {}", userName, e.getMessage(), e);
 		}
 		return null;
 	}
 
-	@Transactional
-	public void forgotPassword(String userName, String newPassword) throws Exception {
-		// Trim to remove any leading or trailing spaces
-		userName = userName.trim();
-
-		// Fix: Ensure it searches by email or mobile number correctly
-		Optional<User> userOptional = userRepo.findByEmailOrMobileNumber(userName, userName);
-
-		if (!userOptional.isPresent()) {
-			throw new Exception("User not found with email or mobile number: " + userName);
-		}
-
-		// Update the password
-		int updateCount = userRepo.forgotPassword(userName, newPassword);
-
-		if (updateCount == 0) {
-			throw new Exception("Failed to update password");
-		}
-	}
-
+	// Count total number of non-deleted users
 	public long countAllUser() {
-		// TODO Auto-generated method stub
 		return userRepo.countAllUsers();
 	}
 }

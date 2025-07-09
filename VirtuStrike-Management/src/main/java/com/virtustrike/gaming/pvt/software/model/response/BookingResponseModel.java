@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
 @Data
-public class BokingResponseModel {
+public class BookingResponseModel {
 	private Integer user_id;
 	private Integer game_id;
 	private String fullName;

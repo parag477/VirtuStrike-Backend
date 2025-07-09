@@ -25,7 +25,7 @@ public class UserController {
 	@Autowired
 	private UserService userService;
 
-	// NEW USER REGISTRATION
+	// New User Registration
 	@Operation(summary = "Register a new user", description = "Registers a new user by saving the provided user details")
 	@PostMapping(value = "/sign-up", consumes = "application/json", produces = "application/json")
 	public ResponseEntity<Map<String, Object>> signup(@RequestBody UserSignupModelRequest userModelRequest) {
@@ -43,7 +43,7 @@ public class UserController {
 		}
 	}
 
-	// FIND ALL USER
+	// Find All User
 	@Operation(summary = "Fetch paginated list of users", description = "Retrieves all user details in a paginated format using page number and page size")
 	@GetMapping(value = "/findAllUser", produces = "application/json")
 	public RestResponse findAllUser(@RequestParam("page") Integer page, @RequestParam("size") Integer size) {
@@ -67,26 +67,8 @@ public class UserController {
 			return RestResponse.build().withError("An error occurred while fetching users: " + e.getMessage());
 		}
 	}
-	
-	
-	// FORGOT USER PASSWORD
-	@Operation(summary = "Forgot password", description = "Updates the password for a user who has forgotten their credentials")
-	@PutMapping(value = "/forgotUserPassword", consumes = "application/json", produces = "application/json")
-	public ResponseEntity<Map<String, Object>> forgotUserPassword(@RequestBody UserForgotPasswordModelRequest request) {
-		log.info("Password Reset: Attempting password reset for user: {}", request.getUserName());
-		try {
-			userService.forgotPassword(request.getUserName(), request.getPassword());
-			log.info("Password Reset: Password updated successfully.");
-			return ResponseEntity
-					.ok(RestResponce.build().success(200).message("User password updated successfully.").getResponse());
-		} catch (Exception e) {
-			log.error("Password Reset: Failed for user {}: {}", e.getMessage(), e);
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(RestResponce.build().error(500)
-					.message("Password update failed. Reason: " + e.getMessage()).getResponse());
-		}
-	}
 
-	// SOFT DELETE
+	// Soft Delete By Id
 	@Operation(summary = "Soft delete or restore a user by ID", description = "Updates the active status of a user. If status=0, user will be inactive; otherwise, active.")
 	@DeleteMapping(value = "/soft-delete", produces = "application/json")
 	public ResponseEntity<Map<String, Object>> softDeleteById(@RequestParam("id") Integer id,

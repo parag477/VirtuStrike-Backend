@@ -10,4 +10,4 @@ public class ApplicationConfig {
         SpringApplication.run(ApplicationConfig.class, args);
         System.out.println("VirtuStrike-Management application started successfully!");
     }
-}
+} 

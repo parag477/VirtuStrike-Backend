@@ -26,7 +26,7 @@ public class ContactUsController {
 	@Autowired
 	public ContactUsService contactUsService;
 
-	// ADD CONTACT
+	// Add Contact
 	@Operation(summary = "Create a new contact submission", description = "Saves contact details like name, email, subject, and message submitted by the user through the contact form.")
 	@PostMapping(value = "/AddContact", consumes = "application/json", produces = "application/json")
 	public ResponseEntity<Map<String, Object>> AddContact(@RequestBody ContactUsModelRequest contactUsModelRequest) {
@@ -43,7 +43,7 @@ public class ContactUsController {
 		}
 	}
 
-	// FIND ALL CONTACT
+	// Find All Contact
 	@Operation(summary = "Retrieve all submitted contact forms", description = "Fetches a paginated list of all contact form submissions using provided page number and size.")
 	@PostMapping(value = "/findAllContact", produces = "application/json")
 	public RestResponse findAllContact(@RequestParam("page") Integer page, @RequestParam("size") Integer size) {
@@ -68,7 +68,7 @@ public class ContactUsController {
 		}
 	}
 
-	// UPDATE STATUS & REMARK {ID}
+	// Update Status And Remark {ID}
 	@Operation(summary = "Update contact status and remark", description = "Updates both status (PENDING, RESOLVED, CLOSED) and remark of a contact submission by ID.")
 	@PutMapping(value = "/updateStatusAndRemark/{id}", produces = "application/json")
 	public ResponseEntity<Map<String, Object>> updateStatusAndRemark(@PathVariable("id") int id,

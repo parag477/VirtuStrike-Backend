@@ -4,10 +4,6 @@ import java.io.Serializable;
 import jakarta.persistence.*;
 import lombok.Data;
 
-/**
- * The persistent class for the user_role database table.
- * 
- */
 @Data
 @Entity
 @Table(name = "user_role")

@@ -5,7 +5,7 @@ spring:
     type: com.zaxxer.hikari.HikariDataSource
     url: jdbc:mysql://localhost:3306/VirtuStrike
     username: root
-    password: neha07  # Use an environment variable instead of hardcoding the password
+    password: neha07  
 
     hikari:
       minimum-idle: 5
@@ -28,12 +28,12 @@ spring:
         dialect: org.hibernate.dialect.MySQL8Dialect
   servlet:
     multipart:
-      max-file-size: 10MB
-      max-request-size: 10MB
+      max-file-size: 200MB
+      max-request-size: 250MB
 server:
   servlet:
     context-path: /virtustrike-management-api-local
-  port: 8086  # Change if this port is already in use
+  port: 8086  
 
 logging:
   file:
@@ -50,4 +50,4 @@ logging:
     com.virtustrike.gaming.pvt.software: DEBUG
 
 app: 
-  max-file-size: 5242880
+  max-file-size: 52428802025
