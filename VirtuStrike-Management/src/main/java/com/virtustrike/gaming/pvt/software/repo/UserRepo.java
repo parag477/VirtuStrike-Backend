@@ -16,7 +16,7 @@ import com.virtustrike.gaming.pvt.software.entity.User;
 import jakarta.transaction.Transactional;
 
 @Repository
-public interface UserRepo extends JpaRepository<com.virtustrike.gaming.pvt.software.entity.User, Integer> {
+public interface UserRepo extends JpaRepository<User, Integer> {
 
 	@Query("select e from User e where e.email=:email")
 	User findByEmailUser(@Param("email") String email);
@@ -51,4 +51,6 @@ public interface UserRepo extends JpaRepository<com.virtustrike.gaming.pvt.softw
 	List<User> findByCreatedAtAfter(LocalDateTime dateTime, Pageable pageable);
 
 	long countByCreatedAtAfter(LocalDateTime dateTime);
+
+//	Integer countByLabels(String label);
 }

@@ -8,12 +8,15 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.itextpdf.layout.borders.DashedBorder;
+import com.virtustrike.gaming.pvt.software.model.response.DashboardResponseView;
 import com.virtustrike.gaming.pvt.software.model.response.UserModelResponse;
 import com.virtustrike.gaming.pvt.software.response.RestResponse;
 import com.virtustrike.gaming.pvt.software.service.DashboardService;
 
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.extern.log4j.Log4j2;
+import lombok.extern.slf4j.Slf4j;
 
 @Log4j2
 @RestController
@@ -79,4 +82,22 @@ public class DashboardController {
 			return RestResponse.build().withError("Unable to fetch recent users. Please try again later.");
 		}
 	}
+	
+	
+	@GetMapping(value = "/maxPlayerCount", produces = "application/json")
+	public RestResponse maxPlayersCount() {
+
+
+		try {
+			DashboardResponseView response =  dashboardService.maxPlayerAnalytics();
+			log.info("response", response);
+			
+			return RestResponse.build().success("Recent users fetched successfully.", response);
+
+		} catch (Exception e) {
+			log.error("Error fetching recent users: {}", e.getMessage(), e);
+			return RestResponse.build().withError("Unable to fetch recent users. Please try again later.");
+		}
+	}
+	
 }

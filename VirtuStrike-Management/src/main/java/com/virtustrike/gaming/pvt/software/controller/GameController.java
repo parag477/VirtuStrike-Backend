@@ -88,7 +88,7 @@ public class GameController {
 			return RestResponse.build().withSuccess("Game added successfully", response);
 
 		} catch (Exception e) {
-		
+
 			// Cleanup uploaded files if error occurs
 			imagePaths.forEach(path -> FileUtils.deleteQuietly(new File("storage" + path)));
 			if (savedVideoPath != null) {
@@ -122,6 +122,31 @@ public class GameController {
 		LOGGER.info("Fetching all games - page: {}, size: {}", page, size);
 		try {
 			List<GameResponseModel> allGames = gameService.findAllGames(page, size);
+			long totalCount = gameService.countAllGames(); // Service method to get total game count
+
+			if (allGames.isEmpty()) {
+				return RestResponse.build().withError("No games found.").withPageNumber(page).withPageSize(size)
+						.withTotalRecords(totalCount).withData(allGames);
+			}
+
+			return RestResponse.build().withSuccess("Games fetched successfully.").withPageNumber(page)
+					.withPageSize(size).withTotalRecords(totalCount).withData(allGames);
+
+		} catch (Exception e) {
+			LOGGER.error("Error while fetching games: {}", e.getMessage(), e);
+			return RestResponse.build().withError("An error occurred while fetching games: " + e.getMessage());
+		}
+	}
+
+	// Find All Games User
+	@Operation(summary = "Fetch all games", description = "Fetches paginated list of all games")
+	@GetMapping(value = "/FindAllGamesUser", produces = MediaType.APPLICATION_JSON_VALUE)
+	public RestResponse getAllGamesUser(@RequestParam(defaultValue = "0") Integer page,
+			@RequestParam(defaultValue = "5") Integer size, @RequestParam(required = false) GameStatus status) {
+
+		LOGGER.info("Fetching all games - page: {}, size: {}", page, size);
+		try {
+			List<GameResponseModel> allGames = gameService.findAllGamesUser(page, size);
 			long totalCount = gameService.countAllGames(); // Service method to get total game count
 
 			if (allGames.isEmpty()) {
@@ -184,6 +209,23 @@ public class GameController {
 		} catch (Exception e) {
 			LOGGER.error("Error fetching filtered games: {}", e.getMessage(), e);
 			return RestResponse.build().withError("Failed to fetch games");
+		}
+	}
+
+	// Get Game By ID
+	@Operation(summary = "Get game by ID", description = "Fetches game details by game ID")
+	@GetMapping(value = "/FindById/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
+	public RestResponse getGameById(@PathVariable Integer id) {
+		LOGGER.info("Fetching game by ID: {}", id);
+		try {
+			GameResponseModel game = gameService.getGameById(id);
+			return RestResponse.build().withSuccess("Game fetched successfully", game);
+		} catch (IllegalArgumentException e) {
+			LOGGER.warn("Game not found with ID: {}", id);
+			return RestResponse.build().withError(e.getMessage());
+		} catch (Exception e) {
+			LOGGER.error("Error fetching game by ID {}: {}", id, e.getMessage(), e);
+			return RestResponse.build().withError("An unexpected error occurred");
 		}
 	}
 }

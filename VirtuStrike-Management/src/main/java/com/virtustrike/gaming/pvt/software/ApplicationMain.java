@@ -4,10 +4,10 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
-public class ApplicationConfig {
+public class ApplicationMain {
 
     public static void main(String[] args) {
-        SpringApplication.run(ApplicationConfig.class, args);
+        SpringApplication.run(ApplicationMain.class, args);
         System.out.println("VirtuStrike-Management application started successfully!");
     }
 } 

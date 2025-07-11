@@ -1,6 +1,8 @@
 package com.virtustrike.gaming.pvt.software.service;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,13 +13,18 @@ import org.springframework.stereotype.Service;
 
 import com.virtustrike.gaming.pvt.software.converter.model.UserEntityToModelConverter;
 import com.virtustrike.gaming.pvt.software.entity.User;
+import com.virtustrike.gaming.pvt.software.model.response.DashboardResponseView;
 import com.virtustrike.gaming.pvt.software.model.response.UserModelResponse;
+import com.virtustrike.gaming.pvt.software.repo.GameRepo;
 import com.virtustrike.gaming.pvt.software.repo.UserRepo;
 
 @Service
 public class DashboardService {
 	@Autowired
 	private UserRepo userRepository;
+	
+	@Autowired
+	private GameRepo gameRepo;
 
 	@Autowired
 	private UserEntityToModelConverter userEntityToModelConverter;
@@ -64,4 +71,26 @@ public class DashboardService {
 		LocalDateTime fromDate = LocalDateTime.now().minusDays(2);
 		return userRepository.countByCreatedAtAfter(fromDate);
 	}
+	
+	public DashboardResponseView maxPlayerAnalytics() {
+
+		DashboardResponseView responseView = new DashboardResponseView();
+
+		List<Integer> labels = Arrays.asList(4, 6);
+
+		List<Integer> series = new ArrayList<>();
+
+		for (Integer label : labels) {
+
+			Integer count = gameRepo.countByMaxPlayers(label);
+			series.add(count);
+		}
+
+		responseView.setLabels(labels);
+		responseView.setSeries(series);
+
+		return responseView;
+
+	}
+
 }

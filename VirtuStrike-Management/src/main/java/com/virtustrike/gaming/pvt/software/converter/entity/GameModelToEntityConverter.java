@@ -46,9 +46,8 @@ public class GameModelToEntityConverter {
 		game.setName(gameAddRequestModel.getName());
 		game.setDescription(gameAddRequestModel.getDescription());
 		game.setPricePerHour(gameAddRequestModel.getPricePerHour());
-		game.setMaxPlayers(gameAddRequestModel.getMaxPlayers());
 		game.setMinPlayers(gameAddRequestModel.getMinPlayers());
-
+		game.setMaxPlayers(gameAddRequestModel.getMaxPlayers());
 		game.setStory(gameAddRequestModel.getStory());
 		game.setCenter(center);
 

@@ -57,9 +57,8 @@ public class GameService {
 		Page<Game> gamePage = gameRepo.findAll(PageRequest.of(page, size));
 		List<GameResponseModel> gameResponseList = new ArrayList<>();
 
+		
 		for (Game game : gamePage.getContent()) {
-			if ("INACTIVE".equalsIgnoreCase(game.getStatus().toString()))
-				continue;
 
 			GameResponseModel response = new GameResponseModel();
 			response.setId(game.getId());
@@ -71,6 +70,7 @@ public class GameService {
 			response.setName(game.getName());
 			response.setDescription(game.getDescription());
 			response.setPricePerHour(game.getPricePerHour());
+			response.setMinPlayers(game.getMinPlayers());
 			response.setMaxPlayers(game.getMaxPlayers());
 			response.setStatus(game.getStatus());
 			response.setStory(game.getStory());
@@ -81,7 +81,36 @@ public class GameService {
 		}
 		return gameResponseList;
 	}
+	public List<GameResponseModel> findAllGamesUser(Integer page, Integer size) {
+		Page<Game> gamePage = gameRepo.findAll(PageRequest.of(page, size));
+		List<GameResponseModel> gameResponseList = new ArrayList<>();
 
+		
+		for (Game game : gamePage.getContent()) {
+			if ("INACTIVE".equalsIgnoreCase(game.getStatus().toString()))
+					continue;
+			GameResponseModel response = new GameResponseModel();
+			response.setId(game.getId());
+
+			if (game.getCenter() != null) {
+				response.setCenterId(game.getCenter().getId());
+				response.setCenterName(game.getCenter().getCenterName());
+			}
+			response.setName(game.getName());
+			response.setDescription(game.getDescription());
+			response.setPricePerHour(game.getPricePerHour());
+			response.setMinPlayers(game.getMinPlayers());
+			response.setMaxPlayers(game.getMaxPlayers());
+			response.setStatus(game.getStatus());
+			response.setStory(game.getStory());
+			response.setImageUrl(game.getImageUrl());
+			response.setVideoUrl(game.getVideoUrl());
+			response.setCreatedAt(game.getCreatedAt());
+			gameResponseList.add(response);
+		}
+		return gameResponseList;
+	}
+	
 	// Update Game Status
 	public GameResponseModel updateGameStatus(Integer id, GameStatus status) {
 		Game game = gameRepo.findById(id).orElseThrow(() -> new RuntimeException("Game not found with ID: " + id));

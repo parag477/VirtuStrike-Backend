@@ -38,7 +38,6 @@ public class GameEntityToModelConverter {
 			response.setPricePerHour(game.getPricePerHour());
 			response.setMaxPlayers(game.getMaxPlayers());
 			response.setMinPlayers(game.getMinPlayers());
-
 			response.setStatus(game.getStatus());
 			response.setStory(game.getStory());
 			response.setImageUrl(game.getImageUrl());
