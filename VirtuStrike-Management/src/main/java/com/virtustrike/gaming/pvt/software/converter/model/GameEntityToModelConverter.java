@@ -41,6 +41,7 @@ public class GameEntityToModelConverter {
 			response.setStatus(game.getStatus());
 			response.setStory(game.getStory());
 			response.setImageUrl(game.getImageUrl());
+			response.setVideoUrl(game.getVideoUrl());
 			response.setCreatedAt(game.getCreatedAt());
 
 			gameResponseList.add(response);
@@ -68,6 +69,7 @@ public class GameEntityToModelConverter {
 		}
 		response.setStatus(gameToAdd.getStatus());
 		response.setImageUrl(gameToAdd.getImageUrl());
+		response.setVideoUrl(gameToAdd.getVideoUrl());
 		response.setCreatedAt(gameToAdd.getCreatedAt());
 
 		// If center is a full object

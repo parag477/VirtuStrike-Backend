@@ -10,36 +10,35 @@
 	<packaging>pom</packaging>
 	<name>VirtuStrike-Backend</name>
 
-	<!-- Description -->
+	<!-- Project Description -->
 	<description>
 		Spring Boot-based backend for VR gaming platform — handles user
-		authentication, game sessions,
-		multiplayer matchmaking, and analytics. Built with REST APIs, MySQL, and
-		secured with JWT.
+		authentication,
+		game sessions, multiplayer matchmaking, and analytics. Built with REST
+		APIs, MySQL,
+		and secured with JWT.
 	</description>
 
-	<!-- Modules (Child Projects) -->
-	<modules>
-		<module>VirtuStrike-Management</module>
-	</modules>
-
-	<!-- Inherits default configurations from Spring Boot (like dependency
-	versions, plugin settings, encoding, etc.) -->
+	<!-- Spring Boot Parent -->
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>3.3.5</version>
-		<relativePath /> <!-- keep this -->
+		<relativePath /> <!-- Lookup parent from repository -->
 	</parent>
 
-	<!-- Global Properties -->
+	<!-- Modules -->
+	<modules>
+		<module>VirtuStrike-Management</module>
+	</modules>
+
+	<!-- Properties -->
 	<properties>
 		<java.version>21</java.version>
 		<mysql.version>8.0.23</mysql.version>
 	</properties>
 
-	<!-- Common Dependencies (Optional here since it's a parent pom, usually
-	children use them) -->
+	<!-- Dependencies -->
 	<dependencies>
 		<!-- Spring Boot Starters -->
 		<dependency>
@@ -63,7 +62,7 @@
 			<artifactId>spring-boot-starter-actuator</artifactId>
 		</dependency>
 
-		<!-- OpenAPI/Swagger -->
+		<!-- Swagger / OpenAPI -->
 		<dependency>
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
@@ -77,41 +76,60 @@
 			<version>${mysql.version}</version>
 		</dependency>
 
-		<!-- Third-party Integrations -->
-		<dependency>
-			<groupId>com.twilio.sdk</groupId>
-			<artifactId>twilio</artifactId>
-			<version>9.12.0</version>
-		</dependency>
-
+		<!-- Razorpay -->
 		<dependency>
 			<groupId>com.razorpay</groupId>
 			<artifactId>razorpay-java</artifactId>
 			<version>1.4.3</version>
 		</dependency>
 
-		<!-- File and JSON Handling -->
+		<!-- JWT -->
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-api</artifactId>
+			<version>0.11.5</version>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-impl</artifactId>
+			<version>0.11.5</version>
+			<scope>runtime</scope>
+		</dependency>
+		<dependency>
+			<groupId>io.jsonwebtoken</groupId>
+			<artifactId>jjwt-jackson</artifactId>
+			<version>0.11.5</version>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- Commons IO -->
 		<dependency>
 			<groupId>commons-io</groupId>
 			<artifactId>commons-io</artifactId>
 			<version>2.11.0</version>
 		</dependency>
 
+		<!-- JSON -->
 		<dependency>
 			<groupId>org.json</groupId>
 			<artifactId>json</artifactId>
 			<version>20210307</version>
 		</dependency>
 
-		<!-- Lombok (only during compile time) -->
+		<!-- Jackson Java 8 Date/Time -->
+		<dependency>
+			<groupId>com.fasterxml.jackson.datatype</groupId>
+			<artifactId>jackson-datatype-jsr310</artifactId>
+		</dependency>
+
+		<!-- Lombok -->
 		<dependency>
 			<groupId>org.projectlombok</groupId>
 			<artifactId>lombok</artifactId>
 			<scope>provided</scope>
 		</dependency>
 
-
-		<!-- Spring Boot Mail for sending PDF -->
+		<!-- iText PDF (for sending PDF via email) -->
 		<dependency>
 			<groupId>com.itextpdf</groupId>
 			<artifactId>kernel</artifactId>
@@ -123,20 +141,21 @@
 			<version>7.2.5</version>
 		</dependency>
 
-
+		<!-- Mail -->
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-starter-mail</artifactId>
 		</dependency>
 
 		<dependency>
-			<groupId>org.springframework.boot</groupId>
-			<artifactId>spring-boot-starter-mail</artifactId>
+			<groupId>com.konghq</groupId>
+			<artifactId>unirest-java</artifactId>
+			<version>3.13.6</version> <!-- Latest as of 2024 -->
 		</dependency>
 
 	</dependencies>
 
-	<!-- Build Configuration -->
+	<!-- Build Plugins -->
 	<build>
 		<plugins>
 			<!-- Spring Boot Plugin -->
@@ -145,7 +164,7 @@
 				<artifactId>spring-boot-maven-plugin</artifactId>
 			</plugin>
 
-			<!-- Java Compiler Plugin -->
+			<!-- Maven Compiler Plugin -->
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
 				<artifactId>maven-compiler-plugin</artifactId>

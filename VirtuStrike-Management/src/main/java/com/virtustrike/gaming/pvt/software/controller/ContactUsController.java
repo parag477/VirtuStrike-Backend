@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -45,6 +46,7 @@ public class ContactUsController {
 
 	// Find All Contact
 	@Operation(summary = "Retrieve all submitted contact forms", description = "Fetches a paginated list of all contact form submissions using provided page number and size.")
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping(value = "/findAllContact", produces = "application/json")
 	public RestResponse findAllContact(@RequestParam("page") Integer page, @RequestParam("size") Integer size) {
 
@@ -70,6 +72,7 @@ public class ContactUsController {
 
 	// Update Status And Remark {ID}
 	@Operation(summary = "Update contact status and remark", description = "Updates both status (PENDING, RESOLVED, CLOSED) and remark of a contact submission by ID.")
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping(value = "/updateStatusAndRemark/{id}", produces = "application/json")
 	public ResponseEntity<Map<String, Object>> updateStatusAndRemark(@PathVariable("id") int id,
 			@RequestParam("status") Status status, @RequestParam(value = "remark", required = false) String remark) {

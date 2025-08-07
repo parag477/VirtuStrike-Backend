@@ -1,44 +1,36 @@
 package com.virtustrike.gaming.pvt.software.controller;
 
-import org.springframework.core.io.Resource;
-import org.springframework.core.io.UrlResource;
-import org.springframework.http.*;
+import com.virtustrike.gaming.pvt.software.service.S3Service;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.nio.file.*;
+import org.springframework.web.multipart.MultipartFile;
 
 @RestController
-@RequestMapping("/media")
+@RequestMapping("/api/media")
 public class MediaController {
 
-	// Serve Image
-	@GetMapping("/images/{filename:.+}")
-	public ResponseEntity<Resource> serveImage(@PathVariable String filename) {
-		return serveFile("storage/GameImages", filename);
+	private final S3Service s3Service;
+
+	public MediaController(S3Service s3Service) {
+		this.s3Service = s3Service;
 	}
 
-	// Serve Video
-	@GetMapping("/videos/{filename:.+}")
-	public ResponseEntity<Resource> serveVideo(@PathVariable String filename) {
-		return serveFile("storage/GameVideos", filename);
-	}
-
-	// Serve File
-	private ResponseEntity<Resource> serveFile(String folderPath, String filename) {
+	// Upload an image or video
+	@PostMapping("/upload")
+	public ResponseEntity<String> uploadFile(@RequestParam("file") MultipartFile file,
+			@RequestParam("isImage") boolean isImage) {
 		try {
-			Path filePath = Paths.get(folderPath).resolve(filename).normalize();
-			Resource resource = new UrlResource(filePath.toUri());
-
-			if (!resource.exists()) {
-				return ResponseEntity.notFound().build();
-			}
-
-			MediaType mediaType = MediaTypeFactory.getMediaType(resource).orElse(MediaType.APPLICATION_OCTET_STREAM);
-
-			return ResponseEntity.ok().contentType(mediaType).body(resource);
-
+			String fileUrl = s3Service.uploadFile(file, isImage);
+			return ResponseEntity.ok(fileUrl);
 		} catch (Exception e) {
-			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).build();
+			return ResponseEntity.status(500).body("Upload failed: " + e.getMessage());
 		}
+	}
+
+	// Get direct URL of a file
+	@GetMapping("/url")
+	public ResponseEntity<String> getFileUrl(@RequestParam("fileName") String fileName) {
+		String fileUrl = s3Service.getFileUrl(fileName);
+		return ResponseEntity.ok(fileUrl);
 	}
 }

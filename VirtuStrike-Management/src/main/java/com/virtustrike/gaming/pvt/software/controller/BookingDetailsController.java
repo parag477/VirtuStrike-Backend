@@ -7,6 +7,7 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.virtustrike.gaming.pvt.software.entity.BookingDetail.BookingStatus;
@@ -34,6 +35,7 @@ public class BookingDetailsController {
 	}
 
 	@Operation(summary = "Create a new booking", description = "Adds a new booking using the provided request details")
+	@PreAuthorize("hasRole('USER')")
 	@PostMapping(value = "/add", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse addBooking(@RequestBody AddBookingModelRequest request) {
 		log.info("Add booking request received: {}", request);
@@ -87,6 +89,7 @@ public class BookingDetailsController {
 
 	// Filter By Booking
 	@Operation(summary = "Filter booking records", description = "Retrieve booking records based on various filters, with pagination and sorting.")
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping(value = "/filter", produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse getFilteredBookings(@RequestParam(required = false) Integer centerId,
 			@RequestParam(required = false) Integer gameId, @RequestParam(required = false) BookingStatus bookingStatus,
@@ -129,8 +132,9 @@ public class BookingDetailsController {
 		}
 	}
 
-    // Fetch All Booking
+	// Fetch All Booking
 	@Operation(summary = "Fetch all bookings", description = "Retrieve all booking records with pagination support.")
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping(value = "/allBooking", produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse getAllBooking(@RequestParam("page") Integer page, @RequestParam("size") Integer size) {
 
@@ -163,6 +167,7 @@ public class BookingDetailsController {
 
 	// Get Booking By {ID}
 	@Operation(summary = "Fetch booking by ID", description = "Retrieve a booking record by its unique ID.")
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping(value = "/{bookingId}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse getBookingById(@PathVariable("bookingId") Integer bookingId) {
 		log.info("Fetching booking with ID: {}", bookingId);

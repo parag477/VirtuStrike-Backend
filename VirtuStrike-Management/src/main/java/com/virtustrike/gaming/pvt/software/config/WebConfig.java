@@ -23,8 +23,8 @@ public class WebConfig {
 
 			@Override
 			public void addResourceHandlers(ResourceHandlerRegistry registry) {
-				registry.addResourceHandler("/GameImages/**").addResourceLocations("file:storage/GameImages/");
-				registry.addResourceHandler("/GameVideos/**").addResourceLocations("file:storage/GameVideos/");
+//				registry.addResourceHandler("/GameImages/**").addResourceLocations("file:storage/GameImages/");
+//				registry.addResourceHandler("/GameVideos/**").addResourceLocations("file:storage/GameVideos/");
 			}
 		};
 	}

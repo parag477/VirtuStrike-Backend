@@ -5,59 +5,77 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.math.BigDecimal;
-
+import java.time.LocalDateTime;
 import java.util.Date;
-
-import com.fasterxml.jackson.annotation.JsonFormat;
+import java.util.List;
 
 @Entity
 @Data
 @Table(name = "game")
 public class Game implements Serializable {
-	private static final long serialVersionUID = 1L;
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private int id;
 
-	@Id
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	private int id;
+    private String name;
 
-	private String name;
+    @Column(columnDefinition = "TEXT")
+    private String description;
 
-	@Column(columnDefinition = "TEXT")
-	private String description;
+    @Column(name = "price_per_hour", nullable = false)
+    private BigDecimal pricePerHour;
 
-	@Column(name = "price_per_hour", nullable = false)
-	private BigDecimal pricePerHour;
+    @Column(columnDefinition = "TEXT")
+    private String story;
 
-	@Column(columnDefinition = "TEXT")
-	private String story;
+    @Column(name = "max_players", nullable = false)
+    private int maxPlayers;
 
-	@Column(name = "max_players", nullable = false)
-	private int maxPlayers;
-	@Column(name = "min_players", nullable = false)
-	private int minPlayers;
+    @Column(name = "min_players", nullable = false)
+    private int minPlayers;
 
-	@ManyToOne
-	@JoinColumn(name = "center_id")
-	private Center center;
+    @ManyToOne
+    @JoinColumn(name = "center_id")
+    private Center center;
 
-	@Enumerated(EnumType.STRING)
-	private GameStatus status = GameStatus.ACTIVE;
+    @Enumerated(EnumType.STRING)
+    private GameStatus status = GameStatus.ACTIVE;
 
-	@JsonFormat(pattern = "yyyy-MM-dd'T'HH:mm:ss")
-	@Column(name = "created_at", updatable = false)
-	@Temporal(TemporalType.TIMESTAMP)
-	private Date createdAt = new Date();
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt;
 
-	@Column(name = "image_url", columnDefinition = "TEXT")
-	private String imageUrl;
-	
-	@Column(name = "video_url", columnDefinition = "TEXT")
-	private String videoUrl;
+    @Column(name = "created_at", updatable = false)
+    @Temporal(TemporalType.TIMESTAMP)
+    private Date createdAt = new Date();
 
-	// @Column(name = "image_urls", columnDefinition = "TEXT")
-	// private List<String> imageUrl; // Store comma-separated paths
+    @Column(name = "image_url", columnDefinition = "TEXT")
+    private String imageUrl; // store as comma-separated values
 
-	public enum GameStatus {
-		ACTIVE, INACTIVE
-	}
+    @Column(name = "video_url", columnDefinition = "TEXT")
+    private String videoUrl;
+
+    @PreUpdate
+    public void onUpdate() {
+        this.updatedAt = LocalDateTime.now();
+    }
+
+    public enum GameStatus {
+        ACTIVE, INACTIVE
+    }
+
+    public List<String> getImageUrlList() {
+        return imageUrl != null ? List.of(imageUrl.split(",")) : List.of();
+    }
+
+    public void setImageUrlList(List<String> urls) {
+        this.imageUrl = String.join(",", urls);
+    }
+
+    public List<String> getVideoUrlList() {
+        return videoUrl != null ? List.of(videoUrl.split(",")) : List.of();
+    }
+
+    public void setVideoUrlList(List<String> urls) {
+        this.videoUrl = String.join(",", urls);
+    }
 }

@@ -33,11 +33,11 @@ public class PdfGeneratorService {
 			Payment payment = booking.getPayment();
 			List<BookingSlot> bookingSlots = booking.getSlots();
 
-			//  Price & GST Calculation
+			// Price & GST Calculation
 			int totalPlayers = booking.getPlayer();
-			BigDecimal totalPrice = BigDecimal.valueOf(booking.getTotalPrice()); 
+			BigDecimal totalPrice = BigDecimal.valueOf(booking.getTotalPrice());
 
-			BigDecimal gstMultiplier = new BigDecimal("1.18"); 
+			BigDecimal gstMultiplier = new BigDecimal("1.18");
 			BigDecimal gstRate = new BigDecimal("0.09");
 
 			BigDecimal basePrice = totalPrice.divide(gstMultiplier, 2, RoundingMode.HALF_UP);
@@ -49,7 +49,7 @@ public class PdfGeneratorService {
 			doc.add(new Paragraph("TAX INVOICE").setBold().setFontSize(16).setTextAlignment(TextAlignment.CENTER));
 			doc.add(new Paragraph("VirtuStrike Gaming Zone").setFontSize(14).setBold());
 			doc.add(new Paragraph("Scheme 78 ,Vijay Nager , Indore, MP - 452010"));
-			doc.add(new Paragraph("GSTIN: 23DCHPM3911E1ZZ | Email: vishal@virtustrike.com | PAN: AAHPL1234A"));
+			doc.add(new Paragraph("GSTIN: 23AALCV1041N2Z7 | Email: vishal@virtustrike.com | PAN: AALCV1041N"));
 			doc.add(new Paragraph(" "));
 
 			// Bill To
@@ -116,7 +116,7 @@ public class PdfGeneratorService {
 			// doc.add(new Paragraph("Booking Date: " + booking.getBookingDate()));
 			// doc.add(new Paragraph(" "));
 
-			// Important Notes 
+			// Important Notes
 			doc.add(new Paragraph("Note:").setBold());
 			doc.add(new Paragraph("• Please arrive at least 5 minutes before your slot time."));
 			doc.add(new Paragraph("• No refund will be issued after the slot time expires."));

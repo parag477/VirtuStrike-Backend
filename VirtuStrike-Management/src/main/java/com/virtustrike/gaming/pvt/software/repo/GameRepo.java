@@ -16,7 +16,6 @@ public interface GameRepo extends JpaRepository<Game, Integer> {
 	@Query("SELECT COUNT(g) FROM Game g")
 	long countAllGames();
 
-	
 	@Query("SELECT COUNT(e) FROM Game e where e.maxPlayers =:label")
 	Integer countByMaxPlayers(@Param("label") Integer label);
 }

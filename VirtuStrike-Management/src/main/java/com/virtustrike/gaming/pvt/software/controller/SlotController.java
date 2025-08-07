@@ -2,6 +2,7 @@ package com.virtustrike.gaming.pvt.software.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -31,6 +32,7 @@ public class SlotController {
 
 	// Add Slot
 	@Operation(summary = "Add a new slot", description = "Adds a new slot to the system")
+	@PreAuthorize("hasRole('ADMIN')")
 	@PostMapping(value = "/add", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse addSlot(@RequestBody AddSlotRequestModel addSlotRequestModel) {
 		log.info("Adding new slot: {}", addSlotRequestModel);
@@ -45,6 +47,7 @@ public class SlotController {
 
 	// Update Slot
 	@Operation(summary = "Update slot", description = "Updates the slot time for a given slot ID")
+	@PreAuthorize("hasRole('ADMIN')")
 	@PutMapping(value = "/update", consumes = MediaType.APPLICATION_JSON_VALUE, produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse updateSlot(@RequestBody Slot slot) {
 		log.info("Updating slot ID: {}", slot.getId());
@@ -59,6 +62,7 @@ public class SlotController {
 
 	// Get Slot By ID
 	@Operation(summary = "Get slot by ID", description = "Fetch slot details by ID")
+	@PreAuthorize("hasRole('ADMIN')")
 	@GetMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse getSlotById(@PathVariable Integer id) {
 		log.info("Fetching slot by ID: {}", id);
@@ -73,6 +77,7 @@ public class SlotController {
 
 	// Delete Slot By ID
 	@Operation(summary = "Delete slot", description = "Deletes a slot by its ID")
+	@PreAuthorize("hasRole('ADMIN')")
 	@DeleteMapping(value = "/{id}", produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse deleteSlot(@PathVariable Integer id) {
 		log.info("Deleting slot ID: {}", id);
@@ -87,6 +92,7 @@ public class SlotController {
 
 	// Find All Slots
 	@Operation(summary = "Fetch all slots", description = "Retrieves all slots from the system")
+	@PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
 	@GetMapping(value = "/all", produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse getAllSlots() {
 		log.info("Fetching all slots");
@@ -104,6 +110,7 @@ public class SlotController {
 
 	// Toggle Slot Status
 	@Operation(summary = "Activate/Deactivate slot", description = "Toggle slot active status by ID")
+	@PreAuthorize("hasRole('ADMIN') or hasRole('USER')")
 	@PutMapping(value = "/{id}/status", produces = MediaType.APPLICATION_JSON_VALUE)
 	public RestResponse toggleSlotStatus(@PathVariable Integer id, @RequestParam SlotStatus status) {
 		log.info("Toggling slot ID: {} to status: {}", id, status);

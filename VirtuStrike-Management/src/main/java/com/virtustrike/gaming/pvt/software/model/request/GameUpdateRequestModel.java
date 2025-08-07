@@ -3,6 +3,7 @@ package com.virtustrike.gaming.pvt.software.model.request;
 import lombok.Data;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 @Data
 public class GameUpdateRequestModel {
@@ -14,7 +15,7 @@ public class GameUpdateRequestModel {
 	private Integer minPlayers;
 	private Integer centerId; 
 	private String status;  
-	private String imageUrl; 
-	private String videoUrl;
+	private List<String> imageUrl;
+	private List<String> videoUrl;
 	private String story;
 }

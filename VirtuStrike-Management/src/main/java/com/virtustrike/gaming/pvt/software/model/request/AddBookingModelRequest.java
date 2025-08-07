@@ -13,4 +13,5 @@ public class AddBookingModelRequest {
 	private List<Integer> slots;
 	private LocalDate slotDate;
 	private Integer player;
+	private Double totalPrice;
 }

@@ -15,5 +15,5 @@ public class GameAddRequestModel {
 	private int minPlayers;
 	private int centerId;
 	private List<String> imageUrl;
-	private String videoUrl;
+	private List<String> videoUrl;
 }

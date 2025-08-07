@@ -4,13 +4,14 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 
 import lombok.Data;
+
 @Data
 public class SlotInfo {
 	private String slotTime;
-    private String slotDate;
+	private String slotDate;
 
-    public SlotInfo(String slotTime, Date date) {
-        this.slotTime = slotTime;
-        this.slotDate = new SimpleDateFormat("yyyy-MM-dd").format(date);
-    }
+	public SlotInfo(String slotTime, Date date) {
+		this.slotTime = slotTime;
+		this.slotDate = new SimpleDateFormat("yyyy-MM-dd").format(date);
+	}
 }

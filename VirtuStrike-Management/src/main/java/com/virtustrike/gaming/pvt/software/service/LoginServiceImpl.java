@@ -1,8 +1,10 @@
 package com.virtustrike.gaming.pvt.software.service;
 
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import com.virtustrike.gaming.pvt.software.entity.User;
@@ -15,84 +17,95 @@ import com.virtustrike.gaming.pvt.software.repo.UserRoleRepo;
 @Service
 public class LoginServiceImpl implements LoginService {
 
-	@Autowired
-	private UserRepo userRepo;
+    @Autowired
+    private UserRepo userRepo;
 
-	@Autowired
-	private UserRoleRepo userRoleRepo;
+    @Autowired
+    private UserRoleRepo userRoleRepo;
 
-	@Autowired
-	private SmsService smsService;
+    @Autowired
+    private SmsService smsService;
 
-	private String currentMobile;
+    @Autowired
+    private PasswordEncoder passwordEncoder;
 
-	private String newPasswordForReset;
+    private ConcurrentHashMap<String, String> loginOtpSessions = new ConcurrentHashMap<>();
+    private ConcurrentHashMap<String, String> passwordResetSessions = new ConcurrentHashMap<>();
 
-	// Send OTP For Login
-	@Override
-	public int sendOtpForLogin(UserLoginModelRequest loginRequest) throws Exception {
-		User user = userRepo.findByLogin(loginRequest.getMobileNumber(), loginRequest.getPassword());
-		if (user == null || user.getIsDeleted() == 1) {
-			throw new Exception("Invalid mobile number or password");
-		}
-		this.currentMobile = user.getMobileNumber();
-		smsService.sendOtp(this.currentMobile);
-		return user.getId();
-	}
+    @Override
+    public int sendOtpForLogin(UserLoginModelRequest loginRequest) throws Exception {
+        Optional<User> userOpt = userRepo.findByMobileNumber(loginRequest.getMobileNumber());
+        if (userOpt.isEmpty()) throw new Exception("Invalid mobile number");
 
-	// Verify Login OTP
-	@Override
-	public UserLoginModelResponse verifyLoginOtp(String otp) throws Exception {
-		if (currentMobile == null)
-			throw new Exception("Login session expired");
+        User user = userOpt.get();
+        if (!passwordEncoder.matches(loginRequest.getPassword(), user.getPassword())) {
+            throw new Exception("Invalid password");
+        }
 
-		boolean isValid = smsService.verifyOtp(currentMobile, otp);
-		if (!isValid)
-			throw new Exception("Invalid OTP");
+        if (user.getIsDeleted() == 1) {
+            throw new Exception("User is deleted");
+        }
 
-		User user = userRepo.findByMobileNumberAndIsDeleted(currentMobile, 0);
-		if (user == null)
-			throw new Exception("User not found");
+        smsService.sendOtp(user.getMobileNumber());
+        loginOtpSessions.put(user.getMobileNumber(), "PENDING");
+        return user.getId();
+    }
 
-		Optional<UserRole> userRole = userRoleRepo.findByUserIdAndIsDeleted(user.getId(), 0);
-		String role = userRole.map(r -> r.getRole().getName()).orElse("USER");
+    @Override
+    public UserLoginModelResponse verifyLoginOtp(String otp) throws Exception {
+        for (String mobile : loginOtpSessions.keySet()) {
+            if (smsService.verifyOtp(mobile, otp)) {
+                loginOtpSessions.remove(mobile);
 
-		UserLoginModelResponse response = new UserLoginModelResponse();
-		response.setUserId(user.getId());
-		response.setFullName(user.getFullName());
-		response.setEmail(user.getEmail());
-		response.setMobileNumber(user.getMobileNumber());
-		response.setRole(role);
-		return response;
-	}
+                User user = userRepo.findByMobileNumberAndIsDeleted(mobile, 0);
+                if (user == null) throw new Exception("User not found");
 
-	// Send OTP To Reset Password
-	@Override
-	public void sendOtpToResetPassword(String mobileNumber, String newPassword) throws Exception {
-		User user = userRepo.findByMobileNumberAndIsDeleted(mobileNumber, 0);
-		if (user == null)
-			throw new Exception("Mobile number not registered");
-		smsService.sendOtp(mobileNumber);
-		this.currentMobile = mobileNumber;
-		this.newPasswordForReset = newPassword;
-	}
+                Optional<UserRole> userRole = userRoleRepo.findByUserIdAndIsDeleted(user.getId(), 0);
+                String role = userRole.map(r -> r.getRole().getName()).orElse("USER");
 
-	// Verify OTP And Update Password Only With OTP
-	@Override
-	public void verifyOtpAndUpdatePasswordOnlyWithOtp(String otp) throws Exception {
-		if (currentMobile == null || newPasswordForReset == null) {
-			throw new Exception("Session expired");
-		}
+                UserLoginModelResponse response = new UserLoginModelResponse();
+                response.setUserId(user.getId());
+                response.setFullName(user.getFullName());
+                response.setEmail(user.getEmail());
+                response.setMobileNumber(user.getMobileNumber());
+                response.setRole(role);
+                return response;
+            }
+        }
+        throw new Exception("Invalid OTP or session expired");
+    }
 
-		boolean isValid = smsService.verifyOtp(currentMobile, otp);
-		if (!isValid)
-			throw new Exception("Invalid OTP");
+    @Override
+    public void sendOtpToResetPassword(String mobileNumber, String newPassword) throws Exception {
+        User user = userRepo.findByMobileNumberAndIsDeleted(mobileNumber, 0);
+        if (user == null) throw new Exception("Mobile number not registered");
 
-		User user = userRepo.findByMobileNumberAndIsDeleted(currentMobile, 0);
-		if (user == null)
-			throw new Exception("User not found");
+        smsService.sendOtp(mobileNumber);
 
-		user.setPassword(newPasswordForReset);
-		userRepo.save(user);
-	}
+        // Securely store encoded password temporarily
+        String encodedPassword = passwordEncoder.encode(newPassword);
+        passwordResetSessions.put(mobileNumber, encodedPassword);
+    }
+
+
+    @Override
+    public void verifyOtpAndResetPassword(String mobileNumber, String otp, String newPassword) throws Exception {
+        // OTP match
+        if (!smsService.verifyOtp(mobileNumber, otp)) {
+            throw new Exception("Invalid OTP or session expired");
+        }
+
+        User user = userRepo.findByMobileNumberAndIsDeleted(mobileNumber, 0);
+        if (user == null) {
+            throw new Exception("User not found");
+        }
+
+        // Encode new password and update
+        String encodedPassword = passwordEncoder.encode(newPassword);
+        user.setPassword(encodedPassword);
+        userRepo.save(user);
+
+        // Clean up session (optional based on your session management)
+        passwordResetSessions.remove(mobileNumber);
+    }
 }
